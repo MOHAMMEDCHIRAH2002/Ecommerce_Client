@@ -1,0 +1,20 @@
+{
+  "name": "ecommerce-cod",
+  "version": "1.0.0",
+  "description": "MERN E-Commerce with Cash on Delivery (Cosmetics & Food)",
+  "private": true,
+  "scripts": {
+    "start:backend": "cd backend && npm run dev",
+    "start:client": "cd client && npm run dev",
+    "start:admin": "cd admin && npm run dev"
+  },
+  "keywords": [
+    "ecommerce",
+    "mern",
+    "cod",
+    "cosmetics",
+    "food"
+  ],
+  "author": "",
+  "license": "MIT"
+}
