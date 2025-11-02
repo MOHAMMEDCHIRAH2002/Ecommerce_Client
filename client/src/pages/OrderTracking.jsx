@@ -41,7 +41,7 @@ export default function OrderTracking() {
   if (!order) return null;
 
   const statuses = ["PLACED", "CONFIRMED", "PACKED", "OUT_FOR_DELIVERY", "DELIVERED"];
-  const currentIndex = statuses.indexOf(order.status);
+  const currentIndex = statuses.indexOf(order?.status);
 
   const statusColors = {
     PLACED: "bg-blue-500",
@@ -62,15 +62,15 @@ export default function OrderTracking() {
         <div className="grid md:grid-cols-3 gap-6">
           <div>
             <p className="text-sm text-gray-500 mb-1">Order ID</p>
-            <p className="font-mono font-medium text-gray-900">{order._id}</p>
+            <p className="font-mono font-medium text-gray-900">{order?._id}</p>
           </div>
           <div>
             <p className="text-sm text-gray-500 mb-1">Customer</p>
-            <p className="font-medium text-gray-900">{order.customer.name}</p>
+            <p className="font-medium text-gray-900">{order?.customer?.name}</p>
           </div>
           <div>
             <p className="text-sm text-gray-500 mb-1">Total Amount</p>
-            <p className="text-2xl font-bold text-gray-900">${order.total}</p>
+            <p className="text-2xl font-bold text-gray-900">${order?.total}</p>
           </div>
         </div>
       </div>
@@ -79,18 +79,18 @@ export default function OrderTracking() {
       <div className="bg-white rounded-2xl shadow-sm border p-8 mb-8">
         <h2 className="text-2xl font-bold text-gray-900 mb-8">Order Timeline</h2>
 
-        {order.status === "CANCELLED" || order.status === "RETURNED" ? (
+        {order?.status === "CANCELLED" || order?.status === "RETURNED" ? (
           <div className="text-center py-8">
             <span
-              className={`inline-block px-6 py-3 rounded-full text-white font-bold text-xl ${statusColors[order.status]}`}
+              className={`inline-block px-6 py-3 rounded-full text-white font-bold text-xl ${statusColors[order?.status]}`}
             >
-              {order.status}
+              {order?.status}
             </span>
           </div>
         ) : (
           <div className="relative">
             <div className="absolute left-6 top-6 bottom-6 w-0.5 bg-gray-200"></div>
-            {statuses.map((status, index) => {
+            {statuses?.map((status, index) => {
               const isCompleted = index <= currentIndex;
               const isCurrent = index === currentIndex;
               return (
@@ -110,7 +110,7 @@ export default function OrderTracking() {
                     <p
                       className={`font-bold ${isCompleted ? "text-gray-900" : "text-gray-400"}`}
                     >
-                      {status.replace(/_/g, " ")}
+                      {status?.replace(/_/g, " ")}
                     </p>
                     {isCurrent && (
                       <p className="text-sm text-gray-500 mt-1">Current status</p>
@@ -127,16 +127,16 @@ export default function OrderTracking() {
       <div className="bg-white rounded-2xl shadow-sm border p-6 mb-8">
         <h2 className="text-2xl font-bold text-gray-900 mb-6">Order Items</h2>
         <div className="space-y-4">
-          {order.items.map((item, index) => (
+          {order?.items?.map((item, index) => (
             <div key={index} className="flex items-center justify-between pb-4 border-b last:border-b-0">
               <div>
-                <p className="font-semibold text-gray-900">{item.title}</p>
+                <p className="font-semibold text-gray-900">{item?.title}</p>
                 <p className="text-sm text-gray-500">
-                  {item.category} • Qty: {item.qty}
+                  {item?.category} • Qty: {item?.qty}
                 </p>
               </div>
               <p className="text-xl font-bold text-gray-900">
-                ${(item.price * item.qty).toFixed(2)}
+                ${(item?.price * item?.qty).toFixed(2)}
               </p>
             </div>
           ))}
@@ -147,14 +147,14 @@ export default function OrderTracking() {
       <div className="bg-white rounded-2xl shadow-sm border p-6">
         <h2 className="text-2xl font-bold text-gray-900 mb-6">Delivery Address</h2>
         <p className="text-gray-700 mb-2">
-          <strong>{order.customer.name}</strong>
+          <strong>{order?.customer?.name}</strong>
         </p>
-        <p className="text-gray-600">{order.customer.phone}</p>
-        {order.customer.email && <p className="text-gray-600">{order.customer.email}</p>}
-        <p className="text-gray-600 mt-4">{order.customer.address}</p>
-        <p className="text-gray-600">{order.customer.city}</p>
-        {order.customer.notes && (
-          <p className="text-sm text-gray-500 mt-4 italic">Note: {order.customer.notes}</p>
+        <p className="text-gray-600">{order?.customer?.phone}</p>
+        {order?.customer?.email && <p className="text-gray-600">{order?.customer?.email}</p>}
+        <p className="text-gray-600 mt-4">{order?.customer?.address}</p>
+        <p className="text-gray-600">{order?.customer?.city}</p>
+        {order?.customer?.notes && (
+          <p className="text-sm text-gray-500 mt-4 italic">Note: {order?.customer?.notes}</p>
         )}
       </div>
     </div>
