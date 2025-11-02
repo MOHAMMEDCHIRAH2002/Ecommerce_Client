@@ -1,3 +1,34 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn 0.8s ease-in-out;
+  }
+
+  .animate-bounce-slow {
+    animation: bounce 2s infinite;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Fix for dynamic Tailwind classes */
+.bg-pink-100 { background-color: #fce7f3; }
+.bg-green-100 { background-color: #dcfce7; }
+.text-pink-700 { color: #be185d; }
+.text-green-700 { color: #15803d; }
+.from-pink-400 { --tw-gradient-from: #f472b6; }
+.to-pink-500 { --tw-gradient-to: #ec4899; }
+.from-green-400 { --tw-gradient-from: #4ade80; }
+.to-green-500 { --tw-gradient-to: #22c55e; }
