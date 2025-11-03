@@ -5,6 +5,8 @@ import ProductDetails from "../pages/ProductDetails";
 import Cart from "../pages/Cart";
 import Checkout from "../pages/Checkout";
 import OrderTracking from "../pages/OrderTracking";
+import About from "../pages/About";
+import Values from "../pages/Values";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 
@@ -23,6 +25,8 @@ const router = createBrowserRouter([
   { path: "/cart", element: <Layout><Cart /></Layout> },
   { path: "/checkout", element: <Layout><Checkout /></Layout> },
   { path: "/track/:id", element: <Layout><OrderTracking /></Layout> },
+  { path: "/about", element: <Layout><About /></Layout> },
+  { path: "/values", element: <Layout><Values /></Layout> },
 ]);
 
 export default function AppRouter() {
