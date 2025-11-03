@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { api } from "../app/api";
 import ProductCard from "../components/ProductCard";
 import Loader from "../components/Loader";
+import Hero from "../components/Hero";
 
 export default function Home() {
   const [cosmetics, setCosmetics] = useState([]);
@@ -63,84 +64,8 @@ export default function Home() {
 
   return (
     <div className="bg-white">
-      {/* Hero Section - Solvane Inspired */}
-      <section className="relative overflow-hidden bg-luxury-beige min-h-[85vh] flex items-center">
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute top-20 right-20 w-96 h-96 bg-primary-300 rounded-full blur-3xl animate-pulse" />
-          <div className="absolute bottom-20 left-20 w-96 h-96 bg-secondary-300 rounded-full blur-3xl animate-pulse" style={{ animationDelay: "1s" }} />
-        </div>
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
-          <div className="grid md:grid-cols-2 items-center gap-16">
-            {/* Left Content */}
-            <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8 }}
-              className="space-y-8"
-            >
-              <motion.h1
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.8 }}
-                className="luxury-heading text-5xl md:text-7xl font-bold text-luxury-charcoal leading-tight"
-              >
-                Simplified routine for everyday rituals
-              </motion.h1>
-
-              <motion.p
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4, duration: 0.8 }}
-                className="text-xl text-luxury-charcoal/70 leading-relaxed max-w-xl"
-              >
-                Discover premium, natural products that elevate your daily moments into mindful experiences.
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6, duration: 0.8 }}
-                className="flex flex-wrap gap-4"
-              >
-                <Link to="/shop">
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="btn-primary"
-                  >
-                    Explore Collection
-                  </motion.button>
-                </Link>
-                <Link to="/about">
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="btn-secondary"
-                  >
-                    Our Story
-                  </motion.button>
-                </Link>
-              </motion.div>
-            </motion.div>
-
-            {/* Right Content - Large Product Image */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.5, duration: 0.9 }}
-              className="relative"
-            >
-              <div className="aspect-square bg-gradient-to-br from-primary-200 to-secondary-200 rounded-3xl overflow-hidden shadow-luxury">
-                <div className="w-full h-full flex items-center justify-center text-9xl">
-                  🌿
-                </div>
-              </div>
-              <div className="absolute -bottom-8 -right-8 w-40 h-40 bg-primary-300 rounded-full blur-3xl opacity-40" />
-            </motion.div>
-          </div>
-        </div>
-      </section>
+      {/* Hero Section with Slider */}
+      <Hero />
 
       {/* Our Story Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
