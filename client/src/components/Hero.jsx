@@ -132,7 +132,7 @@ export default function Hero() {
                             <motion.button
                               whileHover={{ scale: 1.05 }}
                               whileTap={{ scale: 0.95 }}
-                              className="px-9 md:px-11 py-3.5 md:py-4 border-2 border-white/30 text-white text-sm md:text-base tracking-wide rounded-full hover:bg-white/10 hover:border-white/50 transition-all duration-300 backdrop-blur-sm"
+                              className="px-9 md:px-11 py-1.5 md:py-2 border border-white/30 text-white text-sm md:text-base tracking-wide rounded-xl hover:text-black hover:bg-white hover:border-white/50 transition-all duration-300 backdrop-blur-sm"
                             >
                               {slide.cta}
                             </motion.button>

@@ -49,7 +49,7 @@ export default function ProductCard({ product, showDiscount = false }) {
         {/* Favorite Button */}
         <button
           onClick={handleFavoriteToggle}
-          className="absolute top-4 right-4 z-10 bg-white/90 backdrop-blur-sm p-2 rounded-full shadow-md hover:scale-110 transition-transform duration-200"
+          className="absolute top-4 right-4 z-10 p-2   hover:scale-110 transition-transform duration-200"
         >
           <Heart
             size={20}
@@ -108,7 +108,7 @@ export default function ProductCard({ product, showDiscount = false }) {
             className={`w-full py-2.5 rounded-lg font-medium transition-all duration-300 text-sm ${
               isAdded
                 ? "bg-green-600 text-white"
-                : "bg-gray-900 text-white hover:bg-gray-800"
+                : "tracking-wide border border-black/20 hover:bg-gray-900 hover:text-white "
             }`}
           >
             {isAdded ? "✓ Added" : "Add to Cart"}

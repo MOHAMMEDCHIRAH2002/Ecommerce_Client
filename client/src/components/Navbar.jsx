@@ -25,7 +25,7 @@ export default function Navbar({ onCartOpen }) {
       transition={{ duration: 0.6 }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-700 ease-out ${
         scrolled
-          ? "bg-[#faf9f6]/95 backdrop-blur-lg shadow-sm"
+          ? "bg-white backdrop-blur-lg"
           : "bg-transparent"
       }`}
     >
@@ -80,7 +80,7 @@ export default function Navbar({ onCartOpen }) {
             <motion.img
               src={scrolled ? "/VIBIO_LOGO_Black.svg" : "/VIBIO_LOGO.svg"}
               alt="Vibio Logo"
-              className="h-10 w-auto transition-all duration-700"
+              className="h-8 w-auto transition-all duration-700"
               whileHover={{ scale: 1.05 }}
               transition={{ duration: 0.3 }}
             />
