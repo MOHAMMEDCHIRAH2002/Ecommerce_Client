@@ -78,7 +78,7 @@ export default function Navbar({ onCartOpen }) {
           {/* Center Logo */}
           <Link to="/" className="absolute left-1/2 transform -translate-x-1/2">
             <motion.img
-              src="/VIBIO_LOGO.svg"
+              src={scrolled ? "/VIBIO_LOGO_Black.svg" : "/VIBIO_LOGO.svg"}
               alt="Vibio Logo"
               className="h-10 w-auto transition-all duration-700"
               whileHover={{ scale: 1.05 }}

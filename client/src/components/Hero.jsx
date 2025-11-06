@@ -20,14 +20,6 @@ export default function Hero() {
       productImage: "/BodyMilk.png",
     },
     {
-      label: "MOISTURIZE & PROTECT",
-      title: "Introducing the new Body Lotion",
-      cta: "Shop now",
-      link: "/shop?category=cosmetics",
-      bgColor: "#4a6370",
-      productImage: "/bodylotion.png",
-    },
-    {
       label: "LIMITED ITEMS",
       title: "Summer Sale",
       cta: "Shop sale",
