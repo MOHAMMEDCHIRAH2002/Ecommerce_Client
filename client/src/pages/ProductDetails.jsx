@@ -1,9 +1,17 @@
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Navigation, Pagination, Thumbs } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
+import "swiper/css/thumbs";
 import { api } from "../app/api";
 import { useCart } from "../store/cartStore";
 import Loader from "../components/Loader";
 import Toast from "../components/Toast";
+
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace('/api', '');
 
 export default function ProductDetails() {
   const { id } = useParams();
@@ -13,6 +21,7 @@ export default function ProductDetails() {
   const [loading, setLoading] = useState(true);
   const [qty, setQty] = useState(1);
   const [toast, setToast] = useState(null);
+  const [thumbsSwiper, setThumbsSwiper] = useState(null);
   const add = useCart((state) => state.add);
 
   useEffect(() => {
@@ -53,13 +62,58 @@ export default function ProductDetails() {
 
       {/* Product Details */}
       <div className="grid md:grid-cols-2 gap-12 mb-16">
-        {/* Image */}
-        <div className="rounded-2xl overflow-hidden shadow-lg">
-          <img
-            src={product.images?.[0] || "https://via.placeholder.com/600"}
-            alt={product.title}
-            className="w-full h-full object-cover"
-          />
+        {/* Image Carousel */}
+        <div className="space-y-4">
+          {/* Main Swiper */}
+          <Swiper
+            modules={[Navigation, Pagination, Thumbs]}
+            navigation
+            pagination={{ clickable: true }}
+            thumbs={{ swiper: thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null }}
+            className="rounded-2xl overflow-hidden shadow-lg"
+            spaceBetween={10}
+          >
+            {product.images && product.images.length > 0 ? (
+              product.images.map((img, index) => (
+                <SwiperSlide key={index}>
+                  <img
+                    src={img.startsWith('/uploads/') ? `${API_BASE_URL}${img}` : img}
+                    alt={`${product.title} - Image ${index + 1}`}
+                    className="w-full h-96 object-cover"
+                  />
+                </SwiperSlide>
+              ))
+            ) : (
+              <SwiperSlide>
+                <img
+                  src="https://via.placeholder.com/600"
+                  alt={product.title}
+                  className="w-full h-96 object-cover"
+                />
+              </SwiperSlide>
+            )}
+          </Swiper>
+
+          {/* Thumbnail Swiper */}
+          {product.images && product.images.length > 1 && (
+            <Swiper
+              onSwiper={setThumbsSwiper}
+              spaceBetween={10}
+              slidesPerView={4}
+              watchSlidesProgress
+              className="thumbs-swiper"
+            >
+              {product.images.map((img, index) => (
+                <SwiperSlide key={index}>
+                  <img
+                    src={img.startsWith('/uploads/') ? `${API_BASE_URL}${img}` : img}
+                    alt={`Thumbnail ${index + 1}`}
+                    className="w-full h-20 object-cover rounded-lg cursor-pointer border-2 border-gray-200 hover:border-pink-400 transition"
+                  />
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          )}
         </div>
 
         {/* Info */}
@@ -113,7 +167,7 @@ export default function ProductDetails() {
             <button
               onClick={handleAddToCart}
               disabled={product.stock === 0}
-              className={`flex-1 px-8 py-3 rounded-xl bg-gradient-to-r from-${categoryColor}-400 to-${categoryColor}-500 text-white font-medium hover:shadow-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed`}
+              className={`flex-1 px-8 py-3 rounded-xl bg-linear-to-r from-${categoryColor}-400 to-${categoryColor}-500 text-white font-medium hover:shadow-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               Add to Cart
             </button>
@@ -141,7 +195,13 @@ export default function ProductDetails() {
               >
                 <div className="aspect-square overflow-hidden bg-gray-100">
                   <img
-                    src={p.images?.[0] || "https://via.placeholder.com/400"}
+                    src={
+                      p.images?.[0]
+                        ? p.images[0].startsWith('/uploads/')
+                          ? `${API_BASE_URL}${p.images[0]}`
+                          : p.images[0]
+                        : "https://via.placeholder.com/400"
+                    }
                     alt={p.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />

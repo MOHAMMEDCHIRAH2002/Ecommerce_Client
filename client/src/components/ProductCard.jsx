@@ -3,12 +3,20 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useCart } from "../store/cartStore";
 
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace('/api', '');
+
 export default function ProductCard({ product }) {
   const [isAdded, setIsAdded] = useState(false);
   const add = useCart((state) => state.add);
 
   const categoryColor = product.category === "cosmetics" ? "primary" : "secondary";
   const categoryIcon = product.category === "cosmetics" ? "💄" : "🍯";
+
+  const imageUrl = product.images?.[0] 
+    ? product.images[0].startsWith('/uploads/')
+      ? `${API_BASE_URL}${product.images[0]}`
+      : product.images[0]
+    : "https://via.placeholder.com/400";
 
   const handleAddToCart = (e) => {
     e.preventDefault();
@@ -43,7 +51,7 @@ export default function ProductCard({ product }) {
         {/* Image Container */}
         <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
           <motion.img
-            src={product.images?.[0] || "https://via.placeholder.com/400"}
+            src={imageUrl}
             alt={product.title}
             className="w-full h-full object-cover"
             whileHover={{ scale: 1.1 }}

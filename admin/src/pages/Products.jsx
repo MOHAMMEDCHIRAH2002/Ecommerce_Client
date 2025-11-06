@@ -2,10 +2,14 @@ import { useEffect, useState } from "react";
 import { api } from "../app/api";
 import ConfirmModal from "../components/ConfirmModal";
 
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace('/api', '');
+
 export default function Products() {
   const [items, setItems] = useState([]);
   const [form, setForm] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [imageFiles, setImageFiles] = useState([]);
+  const [imagePreviews, setImagePreviews] = useState([]);
 
   const load = () => api.get("/products").then((r) => setItems(r.data));
 
@@ -13,27 +17,107 @@ export default function Products() {
     load();
   }, []);
 
-  const edit = (p) =>
-    setForm(
-      p || {
-        title: "",
-        slug: "",
-        category: "cosmetics",
-        price: 0,
-        stock: 0,
-        images: [],
-        shortDesc: "",
-        longDesc: "",
-        tags: [],
-        rating: 5,
+  const edit = (p) => {
+    const productData = p || {
+      title: "",
+      slug: "",
+      category: "cosmetics",
+      price: 0,
+      stock: 0,
+      images: [],
+      shortDesc: "",
+      longDesc: "",
+      tags: [],
+      rating: 5,
+    };
+    setForm(productData);
+    setImageFiles([]);
+    setImagePreviews(p?.images || []);
+  };
+
+  const handleImageChange = (e) => {
+    const files = Array.from(e.target.files);
+    setImageFiles(prev => [...prev, ...files]);
+    
+    // Create previews
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreviews(prev => [...prev, reader.result]);
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const removeImage = async (index, imagePath) => {
+    // Remove from preview
+    setImagePreviews(prev => prev.filter((_, i) => i !== index));
+    
+    // If it's an existing image (URL string), delete from server
+    if (typeof imagePath === 'string' && imagePath.startsWith('/uploads/')) {
+      if (form._id) {
+        try {
+          await api.delete(`/products/${form._id}/images`, { 
+            data: { images: [imagePath] } 
+          });
+        } catch (err) {
+          console.error("Failed to delete image:", err);
+        }
       }
-    );
+      // Remove from form.images
+      setForm(prev => ({
+        ...prev,
+        images: prev.images.filter(img => img !== imagePath)
+      }));
+    } else {
+      // Remove from new files
+      setImageFiles(prev => prev.filter((_, i) => i !== index - (form?.images?.length || 0)));
+    }
+  };
 
   const save = async () => {
-    if (form._id) await api.put(`/products/${form._id}`, form);
-    else await api.post("/products", form);
-    setForm(null);
-    load();
+    try {
+      const formData = new FormData();
+      
+      // Append text fields
+      formData.append('title', form.title);
+      formData.append('slug', form.slug);
+      formData.append('category', form.category);
+      formData.append('price', form.price);
+      formData.append('stock', form.stock);
+      formData.append('shortDesc', form.shortDesc);
+      formData.append('longDesc', form.longDesc);
+      formData.append('rating', form.rating);
+      formData.append('tags', form.tags.join(','));
+      
+      // Append existing images to keep
+      if (form._id && form.images?.length > 0) {
+        formData.append('keepImages', form.images.join(','));
+      }
+      
+      // Append new image files
+      imageFiles.forEach(file => {
+        formData.append('images', file);
+      });
+
+      if (form._id) {
+        await api.put(`/products/${form._id}`, formData, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+      } else {
+        await api.post("/products", formData, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+      }
+      
+      setForm(null);
+      setImageFiles([]);
+      setImagePreviews([]);
+      load();
+    } catch (err) {
+      console.error("Failed to save product:", err);
+      alert("Failed to save product. Please try again.");
+    }
   };
 
   const confirmDelete = async () => {
@@ -60,7 +144,7 @@ export default function Products() {
             {/* Image */}
             {p.images?.[0] && (
               <img
-                src={p.images[0]}
+                src={p.images[0].startsWith('/uploads/') ? `${API_BASE_URL}${p.images[0]}` : p.images[0]}
                 alt={p.title}
                 className="w-full h-40 object-cover rounded-xl"
               />
@@ -174,16 +258,56 @@ export default function Products() {
 
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Images (comma-separated URLs)
+                  Product Images
                 </label>
-                <input
-                  className="border rounded-xl w-full px-4 py-2 focus:ring-2 focus:ring-pink-300 focus:outline-none"
-                  placeholder="https://example.com/image1.jpg, ..."
-                  value={form.images.join(", ")}
-                  onChange={(e) =>
-                    setForm({ ...form, images: e.target.value.split(",").map((s) => s.trim()) })
-                  }
-                />
+                
+                {/* Image Previews Grid */}
+                {imagePreviews.length > 0 && (
+                  <div className="grid grid-cols-4 gap-3 mb-3">
+                    {imagePreviews.map((preview, index) => (
+                      <div key={index} className="relative group">
+                        <img
+                          src={preview.startsWith('/uploads/') ? `${API_BASE_URL}${preview}` : preview}
+                          alt={`Preview ${index + 1}`}
+                          className="w-full h-24 object-cover rounded-lg border-2 border-gray-200"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeImage(index, preview)}
+                          className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                
+                {/* File Input */}
+                <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-pink-400 transition">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleImageChange}
+                    className="hidden"
+                    id="image-upload"
+                  />
+                  <label
+                    htmlFor="image-upload"
+                    className="cursor-pointer flex flex-col items-center"
+                  >
+                    <svg className="w-12 h-12 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                    </svg>
+                    <span className="text-sm text-gray-600">
+                      Click to upload images or drag and drop
+                    </span>
+                    <span className="text-xs text-gray-500 mt-1">
+                      PNG, JPG, GIF, WEBP up to 5MB each
+                    </span>
+                  </label>
+                </div>
               </div>
 
               <div className="md:col-span-2">
