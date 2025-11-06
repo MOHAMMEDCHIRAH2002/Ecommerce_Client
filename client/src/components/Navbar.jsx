@@ -77,14 +77,13 @@ export default function Navbar({ onCartOpen }) {
 
           {/* Center Logo */}
           <Link to="/" className="absolute left-1/2 transform -translate-x-1/2">
-            <motion.h1
-              className={`text-[22px] font-normal tracking-[0.08em] transition-colors duration-700 ${
-                scrolled ? "text-gray-900" : "text-white"
-              }`}
-              style={{ fontFamily: "'Inter', sans-serif" }}
-            >
-              All Natural™
-            </motion.h1>
+            <motion.img
+              src="/VIBIO_LOGO.svg"
+              alt="Vibio Logo"
+              className="h-10 w-auto transition-all duration-700"
+              whileHover={{ scale: 1.05 }}
+              transition={{ duration: 0.3 }}
+            />
           </Link>
 
           {/* Right Icons */}

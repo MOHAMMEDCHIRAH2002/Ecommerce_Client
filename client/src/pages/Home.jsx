@@ -66,7 +66,6 @@ export default function Home() {
     <div className="bg-white">
       {/* Hero Section with Slider */}
       <Hero />
-
       {/* Our Story Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
         <motion.div
@@ -228,6 +227,71 @@ export default function Home() {
         >
           Shop all →
         </Link>
+      </section>
+
+      {/* Shop by Category Section */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="mb-12"
+        >
+          <h2 className="text-4xl font-bold text-gray-900">Shop by Category</h2>
+        </motion.div>
+
+        <motion.div
+          variants={stagger}
+          initial="initial"
+          whileInView="animate"
+          viewport={{ once: true }}
+          className="grid md:grid-cols-2 gap-6"
+        >
+          {/* Cosmetics Category */}
+          <motion.div variants={fadeInUp}>
+            <Link to="/shop?category=cosmetics">
+              <div className="group relative h-[500px] rounded-xl overflow-hidden cursor-pointer">
+                <img
+                  src="/Cosmetics_category.jpg"
+                  alt="Cosmetics Category"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                {/* Overlay */}
+                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors duration-300" />
+
+                {/* Label */}
+                <div className="absolute bottom-0 left-0 right-0 p-4">
+                  <div className="flex justify-center border border-white bg-transparent group-hover:bg-white/90  px-6 py-3 rounded-xl transition-all duration-300">
+                    <span className="text-white group-hover:text-gray-900 font-medium text-lg transition-colors duration-300">Cosmetics</span>
+                  </div>
+                </div>
+              </div>
+            </Link>
+          </motion.div>
+
+          {/* Food Category */}
+          <motion.div variants={fadeInUp}>
+            <Link to="/shop?category=food">
+              <div className="group relative h-[500px] rounded-xl overflow-hidden cursor-pointer">
+                <img
+                  src="/Food_Category.jpg"
+                  alt="Food Category"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                {/* Overlay */}
+                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors duration-300" />
+
+                {/* Label */}
+                <div className="absolute bottom-0 left-0 right-0 p-4">
+                  <div className="flex justify-center border border-white bg-transparent group-hover:bg-white/90  px-6 py-3 rounded-xl w-full transition-all duration-300">
+                    <span className="text-white group-hover:text-gray-900 font-medium text-lg transition-colors duration-300">Food</span>
+                  </div>
+                </div>
+              </div>
+            </Link>
+          </motion.div>
+        </motion.div>
       </section>
 
       {/* Featured Products - Food */}

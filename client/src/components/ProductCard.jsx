@@ -35,7 +35,7 @@ export default function ProductCard({ product, showDiscount = false }) {
       <motion.div
         whileHover={{ y: -8 }}
         transition={{ duration: 0.3 }}
-        className="group relative bg-white rounded-2xl overflow-hidden hover:shadow-lg transition-all duration-300"
+        className="group relative bg-white rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300"
       >
         {/* Discount Badge */}
         {showDiscount && product.discount && (
