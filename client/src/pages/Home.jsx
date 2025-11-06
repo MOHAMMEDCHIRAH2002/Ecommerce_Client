@@ -18,8 +18,8 @@ export default function Home() {
           api.get("/products", { params: { category: "cosmetics", sort: "-createdAt" } }),
           api.get("/products", { params: { category: "food", sort: "-createdAt" } }),
         ]);
-        setCosmetics(cosmeticsRes.data.slice(0, 3));
-        setFood(foodRes.data.slice(0, 3));
+        setCosmetics(cosmeticsRes.data.slice(0, 4));
+        setFood(foodRes.data.slice(0, 4));
       } catch (error) {
         console.error("Failed to fetch featured products:", error);
       } finally {
@@ -191,17 +191,16 @@ export default function Home() {
           transition={{ duration: 0.6 }}
           className="flex items-center justify-between mb-12"
         >
-          <div>
-            <h2 className="luxury-heading text-4xl font-bold text-luxury-charcoal mb-2">
-              Cosmetics Collection
-            </h2>
-            <p className="text-luxury-charcoal/70">Nourish your skin with nature's finest</p>
+          <div className="flex items-baseline gap-4">
+            <h2 className="text-3xl font-bold text-gray-900">Trending</h2>
+            <span className="text-lg text-gray-400">Bestsellers</span>
+            <span className="text-lg text-gray-400">Kits</span>
           </div>
           <Link
             to="/shop?category=cosmetics"
-            className="hidden md:block text-primary-500 hover:text-primary-600 font-medium transition-colors"
+            className="hidden md:block text-gray-900 hover:text-gray-600 font-medium transition-colors text-sm"
           >
-            View All →
+            Shop all
           </Link>
         </motion.div>
 
@@ -213,11 +212,11 @@ export default function Home() {
             initial="initial"
             whileInView="animate"
             viewport={{ once: true }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
           >
-            {cosmetics.map((product) => (
+            {cosmetics.map((product, index) => (
               <motion.div key={product._id} variants={fadeInUp}>
-                <ProductCard product={product} />
+                <ProductCard product={product} showDiscount={index === 3} />
               </motion.div>
             ))}
           </motion.div>
@@ -225,14 +224,14 @@ export default function Home() {
 
         <Link
           to="/shop?category=cosmetics"
-          className="md:hidden block text-center mt-8 text-primary-600 font-semibold"
+          className="md:hidden block text-center mt-8 text-gray-900 font-semibold"
         >
-          View All Cosmetics →
+          Shop all →
         </Link>
       </section>
 
       {/* Featured Products - Food */}
-      <section className="bg-luxury-beige/50 py-24">
+      <section className="bg-gray-50 py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -241,17 +240,16 @@ export default function Home() {
             transition={{ duration: 0.6 }}
             className="flex items-center justify-between mb-12"
           >
-            <div>
-              <h2 className="luxury-heading text-4xl font-bold text-luxury-charcoal mb-2">
-                Food Collection
-              </h2>
-              <p className="text-luxury-charcoal/70">Savor artisanal flavors and quality</p>
+            <div className="flex items-baseline gap-4">
+              <h2 className="text-3xl font-bold text-gray-900">Food Collection</h2>
+              <span className="text-lg text-gray-400">Popular</span>
+              <span className="text-lg text-gray-400">New</span>
             </div>
             <Link
               to="/shop?category=food"
-              className="hidden md:block text-secondary-600 hover:text-secondary-700 font-medium transition-colors"
+              className="hidden md:block text-gray-900 hover:text-gray-600 font-medium transition-colors text-sm"
             >
-              View All →
+              Shop all
             </Link>
           </motion.div>
 
@@ -263,7 +261,7 @@ export default function Home() {
               initial="initial"
               whileInView="animate"
               viewport={{ once: true }}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
             >
               {food.map((product) => (
                 <motion.div key={product._id} variants={fadeInUp}>
@@ -275,9 +273,9 @@ export default function Home() {
 
           <Link
             to="/shop?category=food"
-            className="md:hidden block text-center mt-8 text-secondary-600 font-semibold"
+            className="md:hidden block text-center mt-8 text-gray-900 font-semibold"
           >
-            View All Food Products →
+            Shop all →
           </Link>
         </div>
       </section>
