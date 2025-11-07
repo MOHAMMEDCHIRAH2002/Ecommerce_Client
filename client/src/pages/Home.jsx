@@ -69,47 +69,130 @@ export default function Home() {
       {/* Our Story Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
         <motion.div
-          variants={stagger}
-          initial="initial"
-          whileInView="animate"
-          viewport={{ once: true, amount: 0.3 }}
-          className="grid md:grid-cols-2 gap-16 items-center"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-16"
         >
-          <motion.div variants={fadeInUp} className="relative order-2 md:order-1">
-            <div className="aspect-[4/5] bg-gradient-to-br from-secondary-200 to-luxury-sand rounded-2xl overflow-hidden shadow-luxury">
-              <div className="w-full h-full flex items-center justify-center text-8xl">
-                ✨
-              </div>
-            </div>
+          <h2 className="text-4xl md:text-5xl font-bold mb-4" style={{ color: '#283f1c' }}>
+            Our Story
+          </h2>
+          <p className="text-lg max-w-2xl mx-auto" style={{ color: '#283f1c', opacity: 0.7 }}>
+            Crafted with care, inspired by nature
+          </p>
+        </motion.div>
+
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          {/* Image Gallery */}
+          <motion.div
+            variants={stagger}
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true, amount: 0.3 }}
+            className="grid grid-cols-2 gap-6"
+          >
+            {/* Cosmetic Story Image */}
+            <motion.div
+              variants={fadeInUp}
+              whileHover={{ scale: 1.05 }}
+              transition={{ duration: 0.4 }}
+              className="relative overflow-hidden rounded-xl shadow-xl group"
+            >
+              <img
+                src="/cosmetic_story.jpg"
+                alt="Cosmetic Products"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 "
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            </motion.div>
+
+            {/* Food Story Image */}
+            <motion.div
+              variants={fadeInUp}
+              whileHover={{ scale: 1.05 }}
+              transition={{ duration: 0.4 }}
+              className="relative overflow-hidden rounded-xl shadow-xl group mt-12"
+            >
+              <img
+                src="/food_story.jpg"
+                alt="Food Products"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            </motion.div>
           </motion.div>
 
-          <motion.div variants={fadeInUp} className="space-y-6 order-1 md:order-2">
-            <h2 className="luxury-heading text-4xl md:text-5xl font-bold text-luxury-charcoal">
-              Crafted with care, made for you
-            </h2>
-            <div className="space-y-4 text-lg text-luxury-charcoal/80 leading-relaxed">
-              <p>
-                At ShopCOD, we believe that beauty and wellness should be simple, natural, and sustainable. Every product we create is thoughtfully crafted with premium ingredients sourced from nature.
-              </p>
-              <p>
-                From our cosmetics that nourish your skin to our food products that delight your senses, we're committed to quality, transparency, and your well-being.
-              </p>
+          {/* Text Content */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="space-y-6"
+          >
+            <div className="bg-black/5 gradient-to-br from-gray-50 to-white p-8 rounded-xl  border border-gray-100">
+              <div className="space-y-5">
+                <div className="flex items-start space-x-3">
+                  {/* <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center mt-1" style={{ backgroundColor: '#98c446' }}>
+                    <span className="text-white text-sm font-bold">✓</span>
+                  </div> */}
+                  <div>
+                    <h3 className="text-xl font-semibold mb-2" style={{ color: '#283f1c' }}>
+                      Natural & Sustainable
+                    </h3>
+                    <p className="text-gray-600 leading-relaxed">
+                      At Vibio, we believe that beauty and wellness should be simple, natural, and sustainable. Every product we create is thoughtfully crafted with premium ingredients sourced from nature.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start space-x-3">
+                  {/* <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center mt-1" style={{ backgroundColor: '#3a9c49' }}>
+                    <span className="text-white text-sm font-bold">✓</span>
+                  </div> */}
+                  <div>
+                    <h3 className="text-xl font-semibold mb-2" style={{ color: '#283f1c' }}>
+                      Quality First
+                    </h3>
+                    <p className="text-gray-600 leading-relaxed">
+                      From our cosmetics that nourish your skin to our food products that delight your senses, we're committed to quality, transparency, and your well-being.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start space-x-3">
+                  {/* <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center mt-1" style={{ backgroundColor: '#91c139' }}>
+                    <span className="text-white text-sm font-bold">✓</span>
+                  </div> */}
+                  <div>
+                    <h3 className="text-xl font-semibold mb-2" style={{ color: '#283f1c' }}>
+                      Eco-Conscious
+                    </h3>
+                    <p className="text-gray-600 leading-relaxed">
+                      Our commitment extends beyond products to eco-friendly packaging and sustainable practices that respect our planet.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <Link to="/about" className="inline-block mt-8">
+                <motion.button
+                  whileHover={{ scale: 1.05, y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="px-9 md:px-11 py-1.5 md:py-2 border border-black/15 text-black text-sm md:text-base tracking-wide rounded-xl  hover:bg-white hover:border-white/50 transition-all duration-300 backdrop-blur-sm"
+                  
+                >
+                  Read Our Full Story
+                </motion.button>
+              </Link>
             </div>
-            <Link to="/about">
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="btn-secondary"
-              >
-                Read Our Story
-              </motion.button>
-            </Link>
           </motion.div>
-        </motion.div>
+        </div>
       </section>
 
       {/* Our Values Section */}
-      <section className="bg-cream py-24">
+      {/* <section className="bg-cream py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -179,7 +262,7 @@ export default function Home() {
             </Link>
           </div>
         </div>
-      </section>
+      </section> */}
 
       {/* Featured Products - Cosmetics */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
@@ -400,10 +483,10 @@ export default function Home() {
             transition={{ duration: 0.6 }}
             className="space-y-8"
           >
-            <h2 className="luxury-heading text-4xl md:text-5xl font-bold">
+            <h2 className="text-black luxury-heading text-4xl md:text-5xl font-bold">
               Ready to elevate your daily rituals?
             </h2>
-            <p className="text-xl text-white/80 max-w-2xl mx-auto">
+            <p className="text-xl text-black/80 max-w-2xl mx-auto">
               Discover our full collection and experience the difference quality makes.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -411,7 +494,7 @@ export default function Home() {
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="px-8 py-4 bg-white text-luxury-charcoal rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                  className="px-8 py-4 bg-black text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
                 >
                   Shop Now
                 </motion.button>
@@ -420,7 +503,7 @@ export default function Home() {
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="px-8 py-4 border-2 border-white text-white rounded-xl font-semibold hover:bg-white/10 transition-all duration-300"
+                  className="px-8 py-4 border border-black/80 text-black rounded-xl font-semibold hover:bg-white/10 transition-all duration-300"
                 >
                   Learn More
                 </motion.button>
