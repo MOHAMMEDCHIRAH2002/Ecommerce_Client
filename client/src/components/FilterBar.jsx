@@ -1,172 +1,218 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+
+/* ── Accordion section ───────────────────────────────────── */
+function AccordionSection({ title, children }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div style={{ borderBottom: "1px solid var(--border-soft)", paddingBottom: "1rem", marginBottom: "1rem" }}>
+      <button
+        onClick={() => setOpen(!open)}
+        className="flex items-center justify-between w-full py-1"
+        style={{ background: "none", border: "none", cursor: "pointer" }}
+      >
+        <span className="label-cinzel" style={{ color: "var(--green-primary)", fontSize: "10px" }}>{title}</span>
+        <motion.svg
+          animate={{ rotate: open ? 180 : 0 }}
+          transition={{ duration: 0.3 }}
+          width="12" height="12" fill="none" stroke="var(--stone)" strokeWidth="1.5" viewBox="0 0 24 24"
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7"/>
+        </motion.svg>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="overflow-hidden"
+          >
+            <div className="pt-3">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ── Custom checkbox ─────────────────────────────────────── */
+function GreenCheckbox({ checked, onChange, label }) {
+  return (
+    <label
+      className="flex items-center gap-2.5 cursor-pointer py-1 group"
+      style={{ fontFamily: "var(--font-body)", fontSize: "13.5px", fontWeight: 300, color: checked ? "var(--green-primary)" : "var(--text-body)" }}
+    >
+      <div
+        className="flex items-center justify-center shrink-0 transition-all duration-200"
+        style={{
+          width: 16, height: 16,
+          borderRadius: 4,
+          border: `1.5px solid ${checked ? "var(--green-primary)" : "var(--border-medium)"}`,
+          backgroundColor: checked ? "var(--green-primary)" : "transparent",
+        }}
+      >
+        {checked && (
+          <svg width="9" height="9" fill="none" stroke="white" strokeWidth="2.5" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>
+        )}
+      </div>
+      {label}
+    </label>
+  );
+}
 
 export default function FilterBar({ onFilterChange }) {
   const [filters, setFilters] = useState({
-    q: "",
-    category: "",
-    minPrice: "",
-    maxPrice: "",
-    sort: "",
+    q: "", category: "", minPrice: "", maxPrice: "", sort: "",
   });
-  const [isExpanded, setIsExpanded] = useState(false);
 
-  const handleChange = (key, value) => {
-    const newFilters = { ...filters, [key]: value };
-    setFilters(newFilters);
-    onFilterChange(newFilters);
+  const update = (key, value) => {
+    const next = { ...filters, [key]: value };
+    setFilters(next);
+    onFilterChange(next);
   };
 
-  const handleClear = () => {
-    const clearedFilters = {
-      q: "",
-      category: "",
-      minPrice: "",
-      maxPrice: "",
-      sort: "",
-    };
-    setFilters(clearedFilters);
-    onFilterChange(clearedFilters);
+  const clear = () => {
+    const empty = { q: "", category: "", minPrice: "", maxPrice: "", sort: "" };
+    setFilters(empty);
+    onFilterChange(empty);
   };
 
-  const hasActiveFilters = Object.values(filters).some((value) => value !== "");
+  const hasFilters = Object.values(filters).some((v) => v !== "");
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="card p-6 mb-8"
-    >
-      {/* Mobile Filter Toggle */}
-      <div className="md:hidden mb-4">
-        <button
-          onClick={() => setIsExpanded(!isExpanded)}
-          className="w-full flex items-center justify-between px-4 py-3 bg-gradient-to-r from-primary-50 to-secondary-50 rounded-xl font-medium text-gray-700"
+    <div>
+      {/* Search */}
+      <div className="mb-6">
+        <div
+          className="flex items-center gap-2.5 px-3.5 py-2.5"
+          style={{ border: "1px solid var(--border-soft)", borderRadius: 10, backgroundColor: "var(--bg-warm-white)" }}
         >
-          <span className="flex items-center space-x-2">
-            <span>🔍</span>
-            <span>Filters</span>
-            {hasActiveFilters && (
-              <span className="px-2 py-0.5 bg-primary-500 text-white text-xs rounded-full">
-                Active
-              </span>
-            )}
-          </span>
-          <motion.span
-            animate={{ rotate: isExpanded ? 180 : 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            ▼
-          </motion.span>
-        </button>
+          <svg width="13" height="13" fill="none" stroke="var(--stone)" strokeWidth="1.5" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input
+            type="text"
+            placeholder="Search products…"
+            value={filters.q}
+            onChange={(e) => update("q", e.target.value)}
+            style={{
+              flex: 1,
+              border: "none",
+              outline: "none",
+              background: "transparent",
+              fontFamily: "var(--font-body)",
+              fontSize: "13px",
+              fontWeight: 300,
+              color: "var(--text-body)",
+            }}
+          />
+        </div>
       </div>
 
-      {/* Filter Fields */}
-      <motion.div
-        initial={false}
-        animate={{
-          height: isExpanded || window.innerWidth >= 768 ? "auto" : 0,
-          opacity: isExpanded || window.innerWidth >= 768 ? 1 : 0,
-        }}
-        transition={{ duration: 0.3 }}
-        className="overflow-hidden"
-      >
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-          {/* Search */}
-          <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              🔍 Search Products
-            </label>
-            <input
-              type="text"
-              placeholder="Search by name..."
-              value={filters.q}
-              onChange={(e) => handleChange("q", e.target.value)}
-              className="input"
+      {/* Category */}
+      <AccordionSection title="Category">
+        <div className="space-y-0.5">
+          {[["", "All"], ["cosmetics", "Cosmetics"], ["food", "Food & Tea"]].map(([value, label]) => (
+            <GreenCheckbox
+              key={value}
+              checked={filters.category === value}
+              onChange={() => update("category", value)}
+              label={label}
             />
-          </div>
-
-          {/* Category */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              📦 Category
-            </label>
-            <select
-              value={filters.category}
-              onChange={(e) => handleChange("category", e.target.value)}
-              className="input"
-            >
-              <option value="">All Categories</option>
-              <option value="cosmetics">💄 Cosmetics</option>
-              <option value="food">🍯 Food</option>
-            </select>
-          </div>
-
-          {/* Min Price */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              💵 Min Price
-            </label>
-            <input
-              type="number"
-              placeholder="$0"
-              value={filters.minPrice}
-              onChange={(e) => handleChange("minPrice", e.target.value)}
-              className="input"
-              min="0"
-            />
-          </div>
-
-          {/* Max Price */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              💰 Max Price
-            </label>
-            <input
-              type="number"
-              placeholder="$999"
-              value={filters.maxPrice}
-              onChange={(e) => handleChange("maxPrice", e.target.value)}
-              className="input"
-              min="0"
-            />
-          </div>
-
-          {/* Sort */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              ↕️ Sort By
-            </label>
-            <select
-              value={filters.sort}
-              onChange={(e) => handleChange("sort", e.target.value)}
-              className="input"
-            >
-              <option value="">Default</option>
-              <option value="-createdAt">Newest First</option>
-              <option value="price">Price: Low → High</option>
-              <option value="-price">Price: High → Low</option>
-            </select>
-          </div>
+          ))}
         </div>
+      </AccordionSection>
 
-        {/* Clear Filters Button */}
-        {hasActiveFilters && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
+      {/* Price Range */}
+      <AccordionSection title="Price Range">
+        <div className="flex items-center gap-2">
+          <input
+            type="number"
+            placeholder="Min"
+            value={filters.minPrice}
+            onChange={(e) => update("minPrice", e.target.value)}
+            min="0"
+            style={{
+              flex: 1, minWidth: 0,
+              border: "1px solid var(--border-soft)",
+              borderRadius: 8,
+              padding: "0.45rem 0.65rem",
+              fontFamily: "var(--font-body)",
+              fontSize: "13px",
+              fontWeight: 300,
+              color: "var(--text-body)",
+              backgroundColor: "var(--bg-warm-white)",
+              outline: "none",
+            }}
+            onFocus={(e) => (e.target.style.borderColor = "var(--green-primary)")}
+            onBlur={(e) => (e.target.style.borderColor = "var(--border-soft)")}
+          />
+          <span style={{ color: "var(--stone)", fontSize: "12px" }}>—</span>
+          <input
+            type="number"
+            placeholder="Max"
+            value={filters.maxPrice}
+            onChange={(e) => update("maxPrice", e.target.value)}
+            min="0"
+            style={{
+              flex: 1, minWidth: 0,
+              border: "1px solid var(--border-soft)",
+              borderRadius: 8,
+              padding: "0.45rem 0.65rem",
+              fontFamily: "var(--font-body)",
+              fontSize: "13px",
+              fontWeight: 300,
+              color: "var(--text-body)",
+              backgroundColor: "var(--bg-warm-white)",
+              outline: "none",
+            }}
+            onFocus={(e) => (e.target.style.borderColor = "var(--green-primary)")}
+            onBlur={(e) => (e.target.style.borderColor = "var(--border-soft)")}
+          />
+        </div>
+      </AccordionSection>
+
+      {/* Sort */}
+      <AccordionSection title="Sort By">
+        <div className="space-y-0.5">
+          {[
+            ["",          "Default"],
+            ["-createdAt","Newest First"],
+            ["price",     "Price: Low → High"],
+            ["-price",    "Price: High → Low"],
+          ].map(([value, label]) => (
+            <GreenCheckbox
+              key={value}
+              checked={filters.sort === value}
+              onChange={() => update("sort", value)}
+              label={label}
+            />
+          ))}
+        </div>
+      </AccordionSection>
+
+      {/* Clear filters */}
+      <AnimatePresence>
+        {hasFilters && (
+          <motion.button
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-4 flex justify-end"
+            exit={{ opacity: 0, y: -8 }}
+            onClick={clear}
+            className="btn-text mt-2"
+            style={{ color: "var(--stone)", fontSize: "12px" }}
           >
-            <button
-              onClick={handleClear}
-              className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary-600 border-2 border-gray-300 hover:border-primary-400 rounded-xl transition-all duration-300"
-            >
-              ✕ Clear All Filters
-            </button>
-          </motion.div>
+            <svg width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+            Clear all filters
+          </motion.button>
         )}
-      </motion.div>
-    </motion.div>
+      </AnimatePresence>
+    </div>
   );
 }

@@ -13,8 +13,9 @@ import Footer from "../components/Footer";
 import CartDrawer from "../components/CartDrawer";
 
 const Layout = ({ children, onCartOpen }) => (
-  <div className="min-h-screen flex flex-col bg-white">
+  <div className="min-h-screen flex flex-col" style={{ backgroundColor: "var(--bg-primary)" }}>
     <Navbar onCartOpen={onCartOpen} />
+    {/* Navbar is position:fixed at 60px height — pages handle their own top offset */}
     <main className="flex-1">{children}</main>
     <Footer />
   </div>

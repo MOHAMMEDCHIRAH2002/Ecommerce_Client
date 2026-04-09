@@ -1,278 +1,335 @@
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { api } from "../app/api";
 import Loader from "../components/Loader";
 
+const STATUSES = ["PLACED", "CONFIRMED", "PACKED", "OUT_FOR_DELIVERY", "DELIVERED"];
+
+const STATUS_META = {
+  PLACED:           { label: "Order Placed",       icon: "📋", color: "var(--green-light)"   },
+  CONFIRMED:        { label: "Confirmed",           icon: "✓",  color: "var(--green-primary)" },
+  PACKED:           { label: "Packed",              icon: "📦", color: "var(--walnut)"        },
+  OUT_FOR_DELIVERY: { label: "Out for Delivery",    icon: "🚚", color: "var(--walnut)"        },
+  DELIVERED:        { label: "Delivered",           icon: "✓",  color: "var(--green-primary)" },
+  CANCELLED:        { label: "Cancelled",           icon: "✕",  color: "#ef4444"              },
+  RETURNED:         { label: "Returned",            icon: "↩",  color: "var(--stone)"         },
+};
+
 export default function OrderTracking() {
   const { id } = useParams();
-  const [order, setOrder] = useState(null);
+  const [order, setOrder]   = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError]   = useState(null);
 
   useEffect(() => {
+    if (!id) return;
     const fetchOrder = async () => {
       setLoading(true);
       try {
         const res = await api.get(`/orders/track/${id}`);
         setOrder(res.data);
-      } catch (err) {
-        console.error("Failed to fetch order:", err);
+      } catch {
         setError("Order not found. Please check your order ID.");
       } finally {
         setLoading(false);
       }
     };
-
-    if (id) fetchOrder();
+    fetchOrder();
   }, [id]);
 
   if (loading) return <Loader />;
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-cream-50 via-white to-cream-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="card p-12 text-center bg-red-50 border-red-200"
-          >
-            <div className="text-6xl mb-4">❌</div>
-            <p className="text-red-600 text-xl font-semibold mb-2">{error}</p>
-            <p className="text-red-500 text-sm">Please verify your order ID and try again</p>
-          </motion.div>
-        </div>
+      <div
+        className="min-h-screen flex items-center justify-center px-6"
+        style={{ backgroundColor: "var(--bg-primary)", paddingTop: 60 }}
+      >
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center max-w-sm"
+        >
+          <div className="mb-6 mx-auto flex items-center justify-center" style={{ width: 72, height: 72, borderRadius: "50%", backgroundColor: "rgba(239,68,68,0.08)" }}>
+            <svg width="28" height="28" fill="none" stroke="#ef4444" strokeWidth="1.5" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+            </svg>
+          </div>
+          <h2 style={{ fontFamily: "var(--font-display)", fontSize: "1.5rem", fontWeight: 400, color: "var(--text-dark)", marginBottom: 10 }}>
+            Order Not Found
+          </h2>
+          <p style={{ fontFamily: "var(--font-body)", fontSize: "14px", fontWeight: 300, color: "var(--text-muted)", marginBottom: 24, lineHeight: 1.7 }}>
+            {error}
+          </p>
+          <Link to="/shop" className="btn-organic">Back to Shop</Link>
+        </motion.div>
       </div>
     );
   }
 
   if (!order) return null;
 
-  const statuses = ["PLACED", "CONFIRMED", "PACKED", "OUT_FOR_DELIVERY", "DELIVERED"];
-  const currentIndex = statuses.indexOf(order?.status);
-
-  const statusConfig = {
-    PLACED: { color: "bg-blue-500", icon: "📝", label: "Order Placed" },
-    CONFIRMED: { color: "bg-purple-500", icon: "✅", label: "Confirmed" },
-    PACKED: { color: "bg-yellow-500", icon: "📦", label: "Packed" },
-    OUT_FOR_DELIVERY: { color: "bg-orange-500", icon: "🚚", label: "Out for Delivery" },
-    DELIVERED: { color: "bg-green-500", icon: "✨", label: "Delivered" },
-    CANCELLED: { color: "bg-red-500", icon: "❌", label: "Cancelled" },
-    RETURNED: { color: "bg-gray-500", icon: "↩️", label: "Returned" },
-  };
+  const currentIndex = STATUSES.indexOf(order.status);
+  const isFinal = order.status === "CANCELLED" || order.status === "RETURNED";
+  const meta = STATUS_META[order.status] || STATUS_META.PLACED;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-cream-50 via-white to-cream-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div style={{ backgroundColor: "var(--bg-primary)", minHeight: "100vh", paddingTop: 60 }}>
+      <div className="max-w-5xl mx-auto px-6 lg:px-12 py-12">
+
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: -16 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+          transition={{ duration: 0.55 }}
+          className="mb-12"
         >
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
+          <span className="section-label">Live tracking</span>
+          <h1
+            style={{ fontFamily: "var(--font-display)", fontSize: "clamp(1.8rem,3.5vw,2.5rem)", fontWeight: 400, color: "var(--text-dark)", marginTop: 4 }}
+          >
             Track Your Order
           </h1>
-          <p className="text-gray-600 flex items-center space-x-2">
-            <span>📦</span>
-            <span>Real-time order tracking</span>
-          </p>
         </motion.div>
 
-        {/* Order Info Card */}
+        {/* Order info strip */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="card p-6 md:p-8 mb-8 bg-gradient-to-br from-primary-50/50 via-white to-secondary-50/50"
+          transition={{ delay: 0.1, duration: 0.5 }}
+          className="grid sm:grid-cols-3 gap-5 mb-8"
         >
-          <div className="grid md:grid-cols-3 gap-6">
-            <div>
-              <p className="text-sm text-gray-500 mb-1 font-medium">Order ID</p>
-              <p className="font-mono font-semibold text-gray-900 text-sm">{order?._id}</p>
-            </div>
-            <div>
-              <p className="text-sm text-gray-500 mb-1 font-medium">Customer</p>
-              <p className="font-semibold text-gray-900">{order?.customer?.name}</p>
-            </div>
-            <div>
-              <p className="text-sm text-gray-500 mb-1 font-medium">Total Amount</p>
-              <p className="text-3xl font-bold gradient-text">${order?.total}</p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Timeline */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="card p-8 mb-8"
-        >
-          <h2 className="text-2xl font-bold text-gray-900 mb-8">Order Status</h2>
-
-          {order?.status === "CANCELLED" || order?.status === "RETURNED" ? (
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="text-center py-8"
+          {[
+            { label: "Order ID",    value: `#${order._id?.slice(-8).toUpperCase()}`, mono: true },
+            { label: "Customer",    value: order.customer?.name },
+            { label: "Total",       value: `$${order.total}`, large: true },
+          ].map(({ label, value, mono, large }) => (
+            <div
+              key={label}
+              className="px-6 py-5"
+              style={{ backgroundColor: "var(--bg-warm-white)", borderRadius: 16, border: "1px solid var(--border-soft)" }}
             >
-              <div className="text-6xl mb-4">{statusConfig[order?.status]?.icon}</div>
-              <span className={`inline-block px-8 py-4 rounded-xl text-white font-bold text-xl ${statusConfig[order?.status]?.color} shadow-lg`}>
-                {statusConfig[order?.status]?.label}
-              </span>
-            </motion.div>
+              <p style={{ fontFamily: "var(--font-label)", fontSize: "10px", letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--text-light)", marginBottom: 6 }}>
+                {label}
+              </p>
+              <p style={{
+                fontFamily: large ? "var(--font-display)" : mono ? "monospace" : "var(--font-body)",
+                fontSize: large ? "1.4rem" : "14px",
+                fontWeight: large ? 500 : 400,
+                color: large ? "var(--green-primary)" : "var(--text-dark)",
+              }}>
+                {value}
+              </p>
+            </div>
+          ))}
+        </motion.div>
+
+        {/* Progress tracker */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2, duration: 0.5 }}
+          className="mb-8 p-8"
+          style={{ backgroundColor: "var(--bg-warm-white)", borderRadius: 20, border: "1px solid var(--border-soft)" }}
+        >
+          <h2
+            className="mb-8"
+            style={{ fontFamily: "var(--font-display)", fontSize: "1.3rem", fontWeight: 400, color: "var(--text-dark)" }}
+          >
+            Order Status
+          </h2>
+
+          {isFinal ? (
+            <div className="text-center py-6">
+              <div
+                className="mx-auto mb-4 flex items-center justify-center"
+                style={{ width: 64, height: 64, borderRadius: "50%", backgroundColor: order.status === "CANCELLED" ? "rgba(239,68,68,0.08)" : "rgba(154,142,126,0.1)" }}
+              >
+                <span style={{ fontSize: "1.5rem" }}>{meta.icon}</span>
+              </div>
+              <p style={{ fontFamily: "var(--font-display)", fontSize: "1.4rem", fontWeight: 400, color: "var(--text-dark)" }}>
+                {meta.label}
+              </p>
+            </div>
           ) : (
             <div className="relative">
-              {/* Progress Line */}
-              <div className="absolute left-6 top-6 bottom-6 w-1 bg-gray-200 rounded-full"></div>
+              {/* Vertical connecting line */}
               <div
-                className="absolute left-6 top-6 w-1 bg-gradient-to-b from-primary-500 to-secondary-500 rounded-full transition-all duration-1000"
-                style={{ height: `${(currentIndex / (statuses.length - 1)) * 100}%` }}
-              ></div>
+                className="absolute top-4 left-4"
+                style={{ width: 1, height: `calc(100% - 2rem)`, backgroundColor: "var(--border-soft)" }}
+              />
+              {/* Progress fill */}
+              <motion.div
+                className="absolute top-4 left-4"
+                style={{ width: 1, backgroundColor: "var(--green-primary)" }}
+                initial={{ height: 0 }}
+                animate={{ height: currentIndex > 0 ? `${(currentIndex / (STATUSES.length - 1)) * 100}%` : 0 }}
+                transition={{ duration: 1, delay: 0.4, ease: "easeOut" }}
+              />
 
-              {/* Status Steps */}
-              {statuses.map((status, index) => {
-                const isCompleted = index <= currentIndex;
-                const isCurrent = index === currentIndex;
-                const config = statusConfig[status];
+              <div className="space-y-8">
+                {STATUSES.map((status, i) => {
+                  const done    = i <= currentIndex;
+                  const current = i === currentIndex;
+                  const sMeta   = STATUS_META[status];
 
-                return (
-                  <motion.div
-                    key={status}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    className="relative flex items-center mb-12 last:mb-0"
-                  >
-                    {/* Icon Circle */}
+                  return (
                     <motion.div
-                      animate={{
-                        scale: isCurrent ? [1, 1.1, 1] : 1,
-                      }}
-                      transition={{
-                        duration: 1.5,
-                        repeat: isCurrent ? Infinity : 0,
-                      }}
-                      className={`relative z-10 w-14 h-14 rounded-full flex items-center justify-center shadow-lg ${
-                        isCompleted ? config.color : "bg-gray-200"
-                      }`}
+                      key={status}
+                      initial={{ opacity: 0, x: -16 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.3 + i * 0.08, duration: 0.45 }}
+                      className="relative flex items-center gap-6 pl-11"
                     >
-                      <span className="text-2xl">
-                        {isCompleted ? config.icon : "○"}
-                      </span>
-                    </motion.div>
+                      {/* Step circle */}
+                      <motion.div
+                        animate={{ scale: current ? [1, 1.12, 1] : 1 }}
+                        transition={{ duration: 1.5, repeat: current ? Infinity : 0 }}
+                        className="absolute left-0 flex items-center justify-center"
+                        style={{
+                          width: 32, height: 32,
+                          borderRadius: "50%",
+                          backgroundColor: done ? "var(--green-primary)" : "var(--bg-secondary)",
+                          border: `2px solid ${done ? "var(--green-primary)" : "var(--border-soft)"}`,
+                          boxShadow: current ? "0 0 0 4px rgba(61,90,71,0.12)" : "none",
+                          transition: "all 0.4s",
+                        }}
+                      >
+                        {done ? (
+                          i < currentIndex ? (
+                            <svg width="13" height="13" fill="none" stroke="white" strokeWidth="2.5" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                          ) : (
+                            <div style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: "white" }} />
+                          )
+                        ) : (
+                          <div style={{ width: 6, height: 6, borderRadius: "50%", backgroundColor: "var(--border-medium)" }} />
+                        )}
+                      </motion.div>
 
-                    {/* Status Label */}
-                    <div className="ml-6 flex-1">
-                      <p className={`font-bold text-lg ${isCompleted ? "text-gray-900" : "text-gray-400"}`}>
-                        {config.label}
-                      </p>
-                      {isCurrent && (
-                        <motion.p
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          className="text-sm text-gray-500 mt-1"
+                      {/* Label */}
+                      <div>
+                        <p
+                          style={{
+                            fontFamily: "var(--font-body)",
+                            fontSize: "14px",
+                            fontWeight: done ? 500 : 300,
+                            color: done ? "var(--text-dark)" : "var(--text-light)",
+                          }}
                         >
-                          📍 Current status
-                        </motion.p>
-                      )}
-                      {isCompleted && !isCurrent && (
-                        <p className="text-sm text-gray-500 mt-1">✓ Completed</p>
-                      )}
-                    </div>
-                  </motion.div>
-                );
-              })}
+                          {sMeta.label}
+                        </p>
+                        {current && (
+                          <motion.p
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            style={{ fontFamily: "var(--font-label)", fontSize: "9px", letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--green-primary)", marginTop: 2 }}
+                          >
+                            Current status
+                          </motion.p>
+                        )}
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
             </div>
           )}
         </motion.div>
 
-        <div className="grid lg:grid-cols-2 gap-8">
-          {/* Order Items */}
+        {/* Order items + Delivery info */}
+        <div className="grid lg:grid-cols-2 gap-6">
+          {/* Items */}
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
+            initial={{ opacity: 0, x: -16 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3 }}
-            className="card p-6"
+            transition={{ delay: 0.35, duration: 0.5 }}
+            className="p-7"
+            style={{ backgroundColor: "var(--bg-warm-white)", borderRadius: 20, border: "1px solid var(--border-soft)" }}
           >
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Order Items</h2>
+            <h2 className="mb-5" style={{ fontFamily: "var(--font-display)", fontSize: "1.2rem", fontWeight: 400, color: "var(--text-dark)" }}>
+              Order Items
+            </h2>
             <div className="space-y-4">
-              {order?.items?.map((item, index) => (
+              {order.items?.map((item, i) => (
                 <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 10 }}
+                  key={i}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 + index * 0.1 }}
-                  className="flex items-center justify-between pb-4 border-b border-gray-100 last:border-b-0"
+                  transition={{ delay: 0.45 + i * 0.07 }}
+                  className="flex items-center justify-between py-3"
+                  style={{ borderBottom: "1px solid var(--border-soft)" }}
                 >
-                  <div className="flex items-center space-x-3">
-                    <span className="text-2xl">{item?.category === "cosmetics" ? "💄" : "🍯"}</span>
-                    <div>
-                      <p className="font-semibold text-gray-900">{item?.title}</p>
-                      <p className="text-sm text-gray-500 capitalize">
-                        {item?.category} • Qty: {item?.qty}
-                      </p>
-                    </div>
+                  <div>
+                    <p style={{ fontFamily: "var(--font-body)", fontSize: "14px", fontWeight: 400, color: "var(--text-dark)" }}>
+                      {item.title}
+                    </p>
+                    <p style={{ fontFamily: "var(--font-label)", fontSize: "10px", letterSpacing: "0.1em", color: "var(--stone)", textTransform: "uppercase", marginTop: 2 }}>
+                      {item.category} · Qty {item.qty}
+                    </p>
                   </div>
-                  <p className="text-xl font-bold text-gray-900">
-                    ${(item?.price * item?.qty).toFixed(2)}
+                  <p style={{ fontFamily: "var(--font-body)", fontSize: "15px", fontWeight: 500, color: "var(--green-primary)" }}>
+                    ${(item.price * item.qty).toFixed(2)}
                   </p>
                 </motion.div>
               ))}
             </div>
           </motion.div>
 
-          {/* Delivery Address */}
+          {/* Delivery info */}
           <motion.div
-            initial={{ opacity: 0, x: 20 }}
+            initial={{ opacity: 0, x: 16 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3 }}
-            className="card p-6"
+            transition={{ delay: 0.4, duration: 0.5 }}
+            className="p-7"
+            style={{ backgroundColor: "var(--bg-warm-white)", borderRadius: 20, border: "1px solid var(--border-soft)" }}
           >
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Delivery Address</h2>
-            <div className="space-y-3">
-              <div className="flex items-start space-x-3">
-                <span className="text-xl mt-1">👤</span>
-                <div>
-                  <p className="text-sm text-gray-500">Name</p>
-                  <p className="font-semibold text-gray-900">{order?.customer?.name}</p>
+            <h2 className="mb-5" style={{ fontFamily: "var(--font-display)", fontSize: "1.2rem", fontWeight: 400, color: "var(--text-dark)" }}>
+              Delivery Details
+            </h2>
+            <div className="space-y-4">
+              {[
+                { key: "Name",    val: order.customer?.name    },
+                { key: "Phone",   val: order.customer?.phone   },
+                { key: "Email",   val: order.customer?.email   },
+                { key: "Address", val: order.customer?.address },
+                { key: "City",    val: order.customer?.city    },
+              ].filter(({ val }) => val).map(({ key, val }) => (
+                <div key={key} className="flex gap-3">
+                  <span
+                    style={{ fontFamily: "var(--font-label)", fontSize: "9px", letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-light)", width: 56, paddingTop: 2, flexShrink: 0 }}
+                  >
+                    {key}
+                  </span>
+                  <span style={{ fontFamily: "var(--font-body)", fontSize: "14px", fontWeight: 300, color: "var(--text-body)" }}>
+                    {val}
+                  </span>
                 </div>
-              </div>
-              <div className="flex items-start space-x-3">
-                <span className="text-xl mt-1">📞</span>
-                <div>
-                  <p className="text-sm text-gray-500">Phone</p>
-                  <p className="font-semibold text-gray-900">{order?.customer?.phone}</p>
-                </div>
-              </div>
-              {order?.customer?.email && (
-                <div className="flex items-start space-x-3">
-                  <span className="text-xl mt-1">✉️</span>
-                  <div>
-                    <p className="text-sm text-gray-500">Email</p>
-                    <p className="font-semibold text-gray-900">{order?.customer?.email}</p>
-                  </div>
-                </div>
-              )}
-              <div className="flex items-start space-x-3">
-                <span className="text-xl mt-1">📍</span>
-                <div>
-                  <p className="text-sm text-gray-500">Address</p>
-                  <p className="font-semibold text-gray-900">{order?.customer?.address}</p>
-                  <p className="font-semibold text-gray-900">{order?.customer?.city}</p>
-                </div>
-              </div>
-              {order?.customer?.notes && (
-                <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-xl">
-                  <p className="text-sm text-yellow-800">
-                    <span className="font-semibold">Note:</span> {order?.customer?.notes}
+              ))}
+              {order.customer?.notes && (
+                <div
+                  className="mt-4 px-4 py-3"
+                  style={{ backgroundColor: "var(--green-mist)", borderRadius: 10 }}
+                >
+                  <p style={{ fontFamily: "var(--font-body)", fontSize: "13px", fontWeight: 300, color: "var(--green-primary)" }}>
+                    <strong>Note:</strong> {order.customer.notes}
                   </p>
                 </div>
               )}
             </div>
           </motion.div>
+        </div>
+
+        {/* Back link */}
+        <div className="mt-10 text-center">
+          <Link to="/shop" className="btn-text" style={{ color: "var(--text-muted)", fontSize: "13px" }}>
+            <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M7 16l-4-4m0 0l4-4m-4 4h18"/>
+            </svg>
+            Continue Shopping
+          </Link>
         </div>
       </div>
     </div>
