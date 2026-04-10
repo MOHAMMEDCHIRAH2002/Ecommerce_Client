@@ -27,6 +27,26 @@ export default function OrderTracking() {
     if (id) fetchOrder();
   }, [id]);
 
+  if (!id) {
+    return (
+      <div className="page-shell">
+        <div className="page-container py-10">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="card p-10 text-center"
+          >
+            <h1 className="luxury-heading text-5xl text-[var(--text)]">Track your order</h1>
+            <p className="mt-4 max-w-xl mx-auto text-sm leading-7 text-[var(--muted)] md:text-base">
+              Open the tracking link from your order confirmation page or use the direct order URL
+              after checkout to see delivery status updates.
+            </p>
+          </motion.div>
+        </div>
+      </div>
+    );
+  }
+
   if (loading) return <Loader />;
 
   if (error) {

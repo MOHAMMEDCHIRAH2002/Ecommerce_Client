@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
+import { Coffee, Leaf, Sparkles } from "lucide-react";
 import { api } from "../app/api";
-import ProductCard from "../components/ProductCard";
 import FilterBar from "../components/FilterBar";
 import Loader from "../components/Loader";
+import ProductCard from "../components/ProductCard";
 
 export default function Shop() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -50,89 +51,92 @@ export default function Shop() {
     setSearchParams(params);
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.4,
-      },
-    },
-  };
+  const heading = useMemo(() => {
+    const category = searchParams.get("category");
+    if (category === "cosmetics") return "Shop botanical skincare";
+    if (category === "food") return "Shop coffee and tea rituals";
+    return "Shop natural rituals";
+  }, [searchParams]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-cream-50 via-white to-cream-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Page Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
+    <div className="page-shell">
+      <div className="page-container py-10">
+        <motion.section
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mb-8"
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          className="overflow-hidden rounded-[38px] border border-[rgba(83,57,41,0.08)] bg-[rgba(255,250,245,0.88)] px-6 py-8 shadow-[0_28px_60px_rgba(83,57,41,0.08)] sm:px-8 sm:py-10"
         >
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-3">
-            Shop All Products
-          </h1>
-          <p className="text-lg text-gray-600">
-            Discover our full collection of premium cosmetics and food products
-          </p>
-        </motion.div>
+          <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">
+            <div>
+              <span className="section-eyebrow">Collection</span>
+              <h1 className="section-title mt-4 text-5xl text-[var(--text)] md:text-6xl">
+                {heading}
+              </h1>
+              <p className="section-subtitle mt-5 max-w-[560px] text-base md:text-lg">
+                Discover premium natural products presented with a softer, more editorial shopping
+                experience across cosmetics, coffee, and tea.
+              </p>
+            </div>
 
-        {/* Filter Bar */}
+            <div className="grid gap-4 sm:grid-cols-3">
+              {[
+                { icon: Leaf, label: "Botanical formulas" },
+                { icon: Coffee, label: "Coffee and tea" },
+                { icon: Sparkles, label: "Luxury interactions" },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-[22px] border border-[rgba(83,57,41,0.08)] bg-[rgba(255,248,240,0.9)] p-4"
+                >
+                  <item.icon className="h-5 w-5 text-[var(--accent-strong)]" />
+                  <p className="mt-3 text-sm font-semibold text-[var(--text)]">{item.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </motion.section>
+
         <FilterBar onFilterChange={handleFilterChange} />
 
-        {/* Products Grid */}
         {loading ? (
           <Loader />
         ) : products.length === 0 ? (
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
-            className="card p-12 text-center"
+            className="card p-10 text-center"
           >
-            <div className="text-6xl mb-4">🔍</div>
-            <p className="text-gray-500 text-lg mb-2">No products found</p>
-            <p className="text-gray-400 text-sm">
-              Try adjusting your filters or search terms
+            <p className="text-5xl">No items</p>
+            <p className="mt-4 text-lg font-semibold text-[var(--text)]">No products found</p>
+            <p className="mt-2 text-sm text-[var(--muted)]">
+              Try adjusting the filters or search for another ritual.
             </p>
           </motion.div>
         ) : (
           <>
-            {/* Results Count */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="mb-6 text-sm text-gray-600"
+              className="mb-6 flex items-center justify-between"
             >
-              Showing <span className="font-semibold text-gray-900">{products.length}</span> product
-              {products.length !== 1 ? "s" : ""}
+              <p className="text-sm tracking-[0.12em] text-[var(--muted)] uppercase">
+                {products.length} product{products.length !== 1 ? "s" : ""} available
+              </p>
             </motion.div>
 
-            {/* Products Grid */}
-            <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
-            >
-              {products.map((product) => (
-                <motion.div key={product._id} variants={itemVariants}>
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+              {products.map((product, index) => (
+                <motion.div
+                  key={product._id}
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.04 }}
+                >
                   <ProductCard product={product} />
                 </motion.div>
               ))}
-            </motion.div>
+            </div>
           </>
         )}
       </div>

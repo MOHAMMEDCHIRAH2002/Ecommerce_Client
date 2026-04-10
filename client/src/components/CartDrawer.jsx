@@ -2,6 +2,8 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "../store/cartStore";
 
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace("/api", "");
+
 export default function CartDrawer({ isOpen, onClose }) {
   const { items, remove, updateQty, subtotal } = useCart();
   const navigate = useNavigate();
@@ -17,223 +19,167 @@ export default function CartDrawer({ isOpen, onClose }) {
     <AnimatePresence>
       {isOpen && (
         <>
-          {/* Backdrop with Blur */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
             onClick={onClose}
-            className="fixed inset-0 bg-luxury-charcoal/50 backdrop-blur-md z-50"
+            className="fixed inset-0 z-50 bg-black/35 backdrop-blur-sm"
           />
 
-          {/* Drawer Panel */}
-          <motion.div
+          <motion.aside
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className="fixed right-0 top-0 h-full w-full sm:w-[480px] bg-white shadow-2xl z-50 flex flex-col"
+            transition={{ type: "spring", damping: 28, stiffness: 260 }}
+            className="fixed right-0 top-0 z-50 flex h-full w-full flex-col bg-[rgba(255,250,245,0.96)] shadow-2xl sm:w-[470px]"
           >
-            {/* Header */}
-            <div className="relative flex items-center justify-between px-8 py-6 border-b border-luxury-sand/20 bg-luxury-beige/30">
+            <div className="flex items-center justify-between border-b border-[rgba(83,57,41,0.08)] px-6 py-6 sm:px-8">
               <div>
-                <h2 className="luxury-heading text-2xl md:text-3xl font-bold text-luxury-charcoal">
-                  Shopping Cart
-                </h2>
-                <p className="text-sm text-luxury-charcoal/60 mt-1">
+                <h2 className="luxury-heading text-3xl text-[var(--text)]">Shopping Cart</h2>
+                <p className="mt-1 text-sm text-[var(--muted)]">
                   {items.length} {items.length === 1 ? "item" : "items"}
                 </p>
               </div>
               <motion.button
-                whileHover={{ scale: 1.1, rotate: 90 }}
-                whileTap={{ scale: 0.9 }}
+                whileHover={{ scale: 1.06, rotate: 90 }}
+                whileTap={{ scale: 0.94 }}
                 onClick={onClose}
-                className="w-10 h-10 rounded-full bg-luxury-charcoal/10 hover:bg-luxury-charcoal/20 flex items-center justify-center transition-colors duration-200"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[rgba(83,57,41,0.12)] bg-white text-[var(--text)]"
                 aria-label="Close cart"
               >
-                <svg className="w-5 h-5 text-luxury-charcoal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </motion.button>
             </div>
 
-            {/* Cart Items */}
-            <div className="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar">
+            <div className="custom-scrollbar flex-1 overflow-y-auto px-5 py-5 sm:px-6">
               {items.length === 0 ? (
-                <motion.div
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 }}
-                  className="flex flex-col items-center justify-center h-full text-center space-y-6 px-6"
-                >
-                  <motion.div
-                    animate={{ 
-                      y: [0, -10, 0],
-                      rotate: [0, 5, -5, 0]
-                    }}
-                    transition={{ 
-                      duration: 3,
-                      repeat: Infinity,
-                      ease: "easeInOut"
-                    }}
-                    className="text-7xl opacity-20"
-                  >
-                    🛒
-                  </motion.div>
-                  <div className="space-y-3">
-                    <p className="luxury-heading text-2xl text-luxury-charcoal/80">Your cart is empty</p>
-                    <p className="text-luxury-charcoal/50 text-sm max-w-xs">
-                      Discover our collection and add items to get started
-                    </p>
-                  </div>
-                  <motion.button
-                    whileHover={{ scale: 1.02, y: -2 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={onClose}
-                    className="btn-primary mt-4"
-                  >
-                    Start Shopping
-                  </motion.button>
-                </motion.div>
+                <div className="flex h-full flex-col items-center justify-center px-6 text-center">
+                  <div className="text-7xl opacity-20">🛒</div>
+                  <p className="luxury-heading mt-5 text-3xl text-[var(--text)]">Your cart is empty</p>
+                  <p className="mt-3 max-w-xs text-sm leading-7 text-[var(--muted)]">
+                    Add something beautiful from the collection to get started.
+                  </p>
+                  <button onClick={onClose} className="lux-button mt-6">
+                    Start shopping
+                  </button>
+                </div>
               ) : (
                 <div className="space-y-4">
-                  {items.map((item, index) => (
-                    <motion.div
-                      key={item._id}
-                      initial={{ opacity: 0, x: 50 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: 50 }}
-                      transition={{ delay: index * 0.05, duration: 0.3 }}
-                      className="group relative bg-luxury-beige/40 hover:bg-luxury-beige/70 rounded-2xl p-5 transition-all duration-300 border border-transparent hover:border-luxury-sand/40"
-                    >
-                      <div className="flex gap-5">
-                        {/* Product Image Placeholder */}
-                        <div className="relative w-24 h-24 bg-linear-to-br from-primary-100 to-secondary-100 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
-                          <span className="text-4xl">
-                            {item.category === "cosmetics" ? "💄" : "🍯"}
-                          </span>
-                          {/* Subtle gradient overlay */}
-                          <div className="absolute inset-0 bg-linear-to-t from-black/5 to-transparent"></div>
-                        </div>
+                  {items.map((item, index) => {
+                    const imageUrl = item.images?.[0]
+                      ? item.images[0].startsWith("/uploads/")
+                        ? `${API_BASE_URL}${item.images[0]}`
+                        : item.images[0]
+                      : null;
 
-                        {/* Product Info */}
-                        <div className="flex-1 min-w-0 space-y-2">
-                          <h3 className="font-semibold text-luxury-charcoal text-lg truncate pr-8">
-                            {item.name}
-                          </h3>
-                          <p className="text-sm text-luxury-charcoal/50 capitalize tracking-wide">
-                            {item.category}
-                          </p>
-                          <p className="text-xl font-bold text-luxury-charcoal">
-                            ${item.price.toFixed(2)}
-                          </p>
-                        </div>
+                    return (
+                      <motion.div
+                        key={item._id}
+                        initial={{ opacity: 0, x: 28 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: 28 }}
+                        transition={{ delay: index * 0.05, duration: 0.28 }}
+                        className="rounded-[24px] border border-[rgba(83,57,41,0.08)] bg-[rgba(255,248,240,0.9)] p-4 shadow-[0_14px_30px_rgba(83,57,41,0.06)]"
+                      >
+                        <div className="flex gap-4">
+                          <div className="h-24 w-24 shrink-0 overflow-hidden rounded-[18px] bg-[linear-gradient(180deg,#f5e8db_0%,#eed9c7_100%)]">
+                            {imageUrl ? (
+                              <img
+                                src={imageUrl}
+                                alt={item.title || item.name}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-full items-center justify-center text-4xl">
+                                {item.category === "cosmetics" ? "💄" : "🍵"}
+                              </div>
+                            )}
+                          </div>
 
-                        {/* Remove Button */}
-                        <motion.button
-                          whileHover={{ scale: 1.1, rotate: 90 }}
-                          whileTap={{ scale: 0.9 }}
-                          onClick={() => remove(item._id)}
-                          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white hover:bg-red-50 flex items-center justify-center text-luxury-charcoal/40 hover:text-red-500 transition-all duration-200 shadow-sm"
-                          aria-label="Remove item"
-                        >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                          </svg>
-                        </motion.button>
-                      </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-start justify-between gap-3">
+                              <div>
+                                <h3 className="truncate text-base font-semibold text-[var(--text)]">
+                                  {item.title || item.name}
+                                </h3>
+                                <p className="mt-1 text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
+                                  {item.category}
+                                </p>
+                              </div>
+                              <button
+                                onClick={() => remove(item._id)}
+                                className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--accent-strong)]"
+                              >
+                                Remove
+                              </button>
+                            </div>
 
-                      {/* Quantity Selector */}
-                      <div className="flex items-center justify-between mt-4 pt-4 border-t border-luxury-sand/30">
-                        <span className="text-sm font-medium text-luxury-charcoal/60">Quantity</span>
-                        <div className="flex items-center space-x-1 bg-white rounded-xl px-2 py-1.5 shadow-sm border border-luxury-sand/20">
-                          <motion.button
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.9 }}
-                            onClick={() => updateQty(item._id, Math.max(1, item.qty - 1))}
-                            className="w-8 h-8 rounded-lg hover:bg-luxury-beige flex items-center justify-center text-luxury-charcoal/70 hover:text-luxury-charcoal transition-all duration-200"
-                            aria-label="Decrease quantity"
-                          >
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M20 12H4" />
-                            </svg>
-                          </motion.button>
-                          <span className="font-bold text-luxury-charcoal w-10 text-center text-lg">
-                            {item.qty}
-                          </span>
-                          <motion.button
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.9 }}
-                            onClick={() => updateQty(item._id, item.qty + 1)}
-                            className="w-8 h-8 rounded-lg hover:bg-luxury-beige flex items-center justify-center text-luxury-charcoal/70 hover:text-luxury-charcoal transition-all duration-200"
-                            aria-label="Increase quantity"
-                          >
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-                            </svg>
-                          </motion.button>
+                            <div className="mt-4 flex items-end justify-between gap-3">
+                              <p className="text-xl font-bold text-[var(--accent-strong)]">
+                                ${Number(item.price).toFixed(2)}
+                              </p>
+                              <div className="flex items-center gap-2 rounded-full border border-[rgba(83,57,41,0.12)] bg-white px-2 py-1">
+                                <button
+                                  onClick={() => updateQty(item._id, Math.max(1, item.qty - 1))}
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--text)]"
+                                  aria-label="Decrease quantity"
+                                >
+                                  -
+                                </button>
+                                <span className="inline-flex min-w-8 justify-center text-sm font-semibold text-[var(--text)]">
+                                  {item.qty}
+                                </span>
+                                <button
+                                  onClick={() => updateQty(item._id, item.qty + 1)}
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--text)]"
+                                  aria-label="Increase quantity"
+                                >
+                                  +
+                                </button>
+                              </div>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </motion.div>
-                  ))}
+                      </motion.div>
+                    );
+                  })}
                 </div>
               )}
             </div>
 
-            {/* Footer - Checkout Section */}
             {items.length > 0 && (
               <motion.div
-                initial={{ y: 50, opacity: 0 }}
+                initial={{ y: 36, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.3 }}
-                className="border-t border-luxury-sand/30 px-8 py-6 space-y-5 bg-luxury-beige/30"
+                transition={{ delay: 0.2 }}
+                className="border-t border-[rgba(83,57,41,0.08)] bg-[rgba(248,240,231,0.82)] px-6 py-6 sm:px-8"
               >
-                {/* Subtotal */}
-                <div className="flex items-center justify-between pb-4 border-b border-luxury-sand/20">
+                <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-luxury-charcoal/60 mb-1">Subtotal</p>
-                    <p className="text-xs text-luxury-charcoal/50">Shipping calculated at checkout</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="luxury-heading text-3xl font-bold text-luxury-charcoal">
-                      ${total.toFixed(2)}
+                    <p className="text-sm text-[var(--muted)]">Subtotal</p>
+                    <p className="mt-1 text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
+                      Shipping at checkout
                     </p>
                   </div>
+                  <p className="luxury-heading text-4xl text-[var(--text)]">${total.toFixed(2)}</p>
                 </div>
 
-                {/* Checkout Button */}
-                <motion.button
-                  whileHover={{ scale: 1.02, y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={handleCheckout}
-                  className="w-full btn-primary text-lg py-4 rounded-xl shadow-xl group relative overflow-hidden"
-                >
-                  <span className="relative z-10 flex items-center justify-center space-x-2">
-                    <span>Proceed to Checkout</span>
-                    <motion.svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                      animate={{ x: [0, 5, 0] }}
-                      transition={{ repeat: Infinity, duration: 1.5 }}
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                    </motion.svg>
-                  </span>
-                </motion.button>
-
-                {/* Continue Shopping Link */}
+                <button onClick={handleCheckout} className="lux-button mt-5 w-full">
+                  Proceed to checkout
+                </button>
                 <button
                   onClick={onClose}
-                  className="w-full text-luxury-charcoal/70 hover:text-luxury-charcoal font-medium transition-colors text-sm py-2"
+                  className="mt-3 w-full text-sm font-semibold text-[var(--muted)] transition-colors duration-200 hover:text-[var(--text)]"
                 >
-                  ← Continue Shopping
+                  Continue shopping
                 </button>
               </motion.div>
             )}
-          </motion.div>
+          </motion.aside>
         </>
       )}
     </AnimatePresence>

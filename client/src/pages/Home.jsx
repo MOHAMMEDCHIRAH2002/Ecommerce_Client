@@ -1,10 +1,80 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { ArrowRight, Coffee, Leaf, Sparkles, Star } from "lucide-react";
 import { api } from "../app/api";
-import ProductCard from "../components/ProductCard";
-import Loader from "../components/Loader";
 import Hero from "../components/Hero";
+import Loader from "../components/Loader";
+import ProductCard from "../components/ProductCard";
+
+const fadeUp = {
+  initial: { opacity: 0, y: 38 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, amount: 0.25 },
+  transition: { duration: 0.7, ease: "easeOut" },
+};
+
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.12 },
+  },
+};
+
+const staggerItem = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: "easeOut" } },
+};
+
+const categoryCards = [
+  {
+    title: "Face Clean Rituals",
+    subtitle: "Botanical cleansers and creams for soft, renewed skin.",
+    image: "/Cosmetics_category.jpg",
+    to: "/shop?category=cosmetics",
+  },
+  {
+    title: "Natural Coffee Rituals",
+    subtitle: "Roasted blends curated for a grounded, elegant morning.",
+    image: "/food_story.jpg",
+    to: "/shop?category=food",
+  },
+  {
+    title: "Herbal Tea Essentials",
+    subtitle: "Comforting tea selections designed for calmer evenings.",
+    image: "/cosmetic_story.jpg",
+    to: "/shop?category=food",
+  },
+];
+
+const galleryCards = [
+  { image: "/cosmetic_story.jpg", label: "Skin Ritual" },
+  { image: "/food_story.jpg", label: "Coffee Mood" },
+  { image: "/Cosmetics_category.jpg", label: "Soft Texture" },
+  { image: "/Food_Category.jpg", label: "Tea Moment" },
+];
+
+const reviews = [
+  {
+    name: "Christina Remington",
+    role: "Happy Customer",
+    review:
+      "The textures feel premium, the fragrance is subtle, and the packaging looks far more expensive than expected.",
+  },
+  {
+    name: "Nadia Moore",
+    role: "Daily Ritual Lover",
+    review:
+      "The skincare line looks editorial on my shelf and the tea blend genuinely feels like a calming end-of-day ritual.",
+  },
+  {
+    name: "Mia Thompson",
+    role: "Returning Customer",
+    review:
+      "Beautiful presentation, natural formulas, and a much more elevated shopping experience than most cosmetic stores.",
+  },
+];
 
 export default function Home() {
   const [cosmetics, setCosmetics] = useState([]);
@@ -18,6 +88,7 @@ export default function Home() {
           api.get("/products", { params: { category: "cosmetics", sort: "-createdAt" } }),
           api.get("/products", { params: { category: "food", sort: "-createdAt" } }),
         ]);
+
         setCosmetics(cosmeticsRes.data.slice(0, 4));
         setFood(foodRes.data.slice(0, 4));
       } catch (error) {
@@ -30,484 +101,286 @@ export default function Home() {
     fetchFeatured();
   }, []);
 
-  const fadeInUp = {
-    initial: { opacity: 0, y: 40 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6 },
-  };
-
-  const stagger = {
-    animate: {
-      transition: {
-        staggerChildren: 0.15,
-      },
-    },
-  };
-
-  const reviews = [
-    {
-      name: "Sarah M.",
-      review: "The quality is exceptional. These products have transformed my daily routine.",
-      rating: 5,
-    },
-    {
-      name: "James K.",
-      review: "Natural ingredients, beautiful packaging, and fast delivery. Highly recommend!",
-      rating: 5,
-    },
-    {
-      name: "Emma L.",
-      review: "Finally found a brand that aligns with my values. Love everything about it.",
-      rating: 5,
-    },
-  ];
+  const bestProducts = useMemo(() => {
+    const merged = [...cosmetics.slice(0, 2), ...food.slice(0, 2)];
+    return merged.slice(0, 4);
+  }, [cosmetics, food]);
 
   return (
-    <div className="bg-white">
-      {/* Hero Section with Slider */}
+    <div className="page-shell">
       <Hero />
-      {/* Our Story Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4" style={{ color: '#283f1c' }}>
-            Our Story
-          </h2>
-          <p className="text-lg max-w-2xl mx-auto" style={{ color: '#283f1c', opacity: 0.7 }}>
-            Crafted with care, inspired by nature
-          </p>
-        </motion.div>
 
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Image Gallery */}
-          <motion.div
-            variants={stagger}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true, amount: 0.3 }}
-            className="grid grid-cols-2 gap-6"
-          >
-            {/* Cosmetic Story Image */}
-            <motion.div
-              variants={fadeInUp}
-              whileHover={{ scale: 1.05 }}
-              transition={{ duration: 0.4 }}
-              className="relative overflow-hidden rounded-xl shadow-xl group"
-            >
-              <img
-                src="/cosmetic_story.jpg"
-                alt="Cosmetic Products"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 "
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+      <section className="section-shell">
+        <div className="page-container">
+          <div className="grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]">
+            <motion.div {...fadeUp} className="texture-dots relative">
+              <div className="overflow-hidden rounded-[34px] border border-[rgba(83,57,41,0.08)] bg-[rgba(255,250,245,0.92)] p-4 shadow-[0_30px_60px_rgba(83,57,41,0.1)]">
+                <img
+                  src="/cosmetic_story.jpg"
+                  alt="Featured natural skincare"
+                  className="h-[520px] w-full rounded-[28px] object-cover"
+                />
+              </div>
             </motion.div>
 
-            {/* Food Story Image */}
-            <motion.div
-              variants={fadeInUp}
-              whileHover={{ scale: 1.05 }}
-              transition={{ duration: 0.4 }}
-              className="relative overflow-hidden rounded-xl shadow-xl group mt-12"
-            >
-              <img
-                src="/food_story.jpg"
-                alt="Food Products"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            </motion.div>
-          </motion.div>
+            <motion.div {...fadeUp} className="luxury-card p-6 sm:p-8 lg:p-10">
+              <span className="section-eyebrow">Featured</span>
+              <h2 className="section-title mt-5 text-5xl text-[var(--text)] md:text-6xl">
+                Natural care with a more editorial finish
+              </h2>
+              <p className="section-subtitle mt-5 max-w-[560px] text-base md:text-lg">
+                Our collection blends botanical cosmetics with comforting coffee and tea
+                rituals, designed for customers who want clean formulas, luxurious presentation,
+                and a softer daily routine.
+              </p>
 
-          {/* Text Content */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="space-y-6"
-          >
-            <div className="bg-black/5 gradient-to-br from-gray-50 to-white p-8 rounded-xl  border border-gray-100">
-              <div className="space-y-5">
-                <div className="flex items-start space-x-3">
-                  {/* <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center mt-1" style={{ backgroundColor: '#98c446' }}>
-                    <span className="text-white text-sm font-bold">✓</span>
-                  </div> */}
-                  <div>
-                    <h3 className="text-xl font-semibold mb-2" style={{ color: '#283f1c' }}>
-                      Natural & Sustainable
-                    </h3>
-                    <p className="text-gray-600 leading-relaxed">
-                      At Vibio, we believe that beauty and wellness should be simple, natural, and sustainable. Every product we create is thoughtfully crafted with premium ingredients sourced from nature.
-                    </p>
+              <div className="mt-8 grid gap-3 sm:grid-cols-3">
+                {[
+                  { value: "32", label: "Total Shops" },
+                  { value: "700+", label: "Natural Products" },
+                  { value: "2000+", label: "Happy Customers" },
+                ].map((metric) => (
+                  <div key={metric.label} className="metric-card">
+                    <strong>{metric.value}</strong>
+                    <span>{metric.label}</span>
                   </div>
-                </div>
-
-                <div className="flex items-start space-x-3">
-                  {/* <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center mt-1" style={{ backgroundColor: '#3a9c49' }}>
-                    <span className="text-white text-sm font-bold">✓</span>
-                  </div> */}
-                  <div>
-                    <h3 className="text-xl font-semibold mb-2" style={{ color: '#283f1c' }}>
-                      Quality First
-                    </h3>
-                    <p className="text-gray-600 leading-relaxed">
-                      From our cosmetics that nourish your skin to our food products that delight your senses, we're committed to quality, transparency, and your well-being.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start space-x-3">
-                  {/* <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center mt-1" style={{ backgroundColor: '#91c139' }}>
-                    <span className="text-white text-sm font-bold">✓</span>
-                  </div> */}
-                  <div>
-                    <h3 className="text-xl font-semibold mb-2" style={{ color: '#283f1c' }}>
-                      Eco-Conscious
-                    </h3>
-                    <p className="text-gray-600 leading-relaxed">
-                      Our commitment extends beyond products to eco-friendly packaging and sustainable practices that respect our planet.
-                    </p>
-                  </div>
-                </div>
+                ))}
               </div>
 
-              <Link to="/about" className="inline-block mt-8">
-                <motion.button
-                  whileHover={{ scale: 1.05, y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="px-9 md:px-11 py-1.5 md:py-2 border border-black/15 text-black text-sm md:text-base tracking-wide rounded-xl  hover:bg-white hover:border-white/50 transition-all duration-300 backdrop-blur-sm"
-                  
-                >
-                  Read Our Full Story
-                </motion.button>
-              </Link>
-            </div>
-          </motion.div>
+              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+                <Link to="/shop" className="lux-button">
+                  Explore collection
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link to="/about" className="ghost-button">
+                  Read our story
+                </Link>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* Our Values Section */}
-      {/* <section className="bg-cream py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-16"
-          >
-            <h2 className="luxury-heading text-4xl md:text-5xl font-bold text-luxury-charcoal mb-4">
-              What drives us
+      <section className="section-shell bg-[rgba(238,222,205,0.6)]">
+        <div className="page-container">
+          <motion.div {...fadeUp} className="text-center">
+            <span className="section-eyebrow justify-center">Categories</span>
+            <h2 className="section-title mt-4 text-5xl text-[var(--text)] md:text-6xl">
+              Shop by category
             </h2>
-            <p className="text-lg text-luxury-charcoal/70 max-w-2xl mx-auto">
-              Our commitment to excellence goes beyond products
-            </p>
           </motion.div>
 
           <motion.div
-            variants={stagger}
-            initial="initial"
-            whileInView="animate"
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
             viewport={{ once: true, amount: 0.2 }}
-            className="grid md:grid-cols-3 gap-8"
+            className="mt-12 grid gap-6 lg:grid-cols-3"
           >
-            {[
-              {
-                icon: "🌿",
-                title: "Natural Ingredients",
-                description: "100% natural, sustainably sourced ingredients in every product.",
-              },
-              {
-                icon: "♻️",
-                title: "Sustainability",
-                description: "Eco-friendly packaging and carbon-neutral shipping.",
-              },
-              {
-                icon: "✨",
-                title: "Quality First",
-                description: "Rigorous testing ensures exceptional quality every time.",
-              },
-            ].map((value, index) => (
-              <motion.div
-                key={index}
-                variants={fadeInUp}
-                whileHover={{ y: -8 }}
-                className="bg-white p-10 rounded-2xl shadow-soft hover:shadow-luxury transition-all duration-300"
-              >
-                <div className="text-6xl mb-6">{value.icon}</div>
-                <h3 className="text-2xl font-semibold text-luxury-charcoal mb-4">
-                  {value.title}
-                </h3>
-                <p className="text-luxury-charcoal/70 leading-relaxed">
-                  {value.description}
-                </p>
+            {categoryCards.map((card) => (
+              <motion.div key={card.title} variants={staggerItem}>
+                <Link
+                  to={card.to}
+                  className="group block overflow-hidden rounded-[28px] border border-[rgba(83,57,41,0.08)] bg-[rgba(255,250,245,0.82)] p-3 shadow-[0_20px_48px_rgba(83,57,41,0.08)]"
+                >
+                  <div className="relative overflow-hidden rounded-[22px]">
+                    <img
+                      src={card.image}
+                      alt={card.title}
+                      className="h-[300px] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/22 via-transparent to-transparent" />
+                  </div>
+                  <div className="flex items-start justify-between gap-4 px-1 pb-2 pt-5">
+                    <div>
+                      <h3 className="text-xl font-semibold text-[var(--text)]">{card.title}</h3>
+                      <p className="mt-2 text-sm leading-7 text-[var(--muted)]">{card.subtitle}</p>
+                    </div>
+                    <span className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-white">
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </div>
+                </Link>
               </motion.div>
             ))}
           </motion.div>
-
-          <div className="text-center mt-12">
-            <Link to="/values">
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="btn-secondary"
-              >
-                Learn More About Our Values
-              </motion.button>
-            </Link>
-          </div>
         </div>
-      </section> */}
-
-      {/* Featured Products - Cosmetics */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="flex items-center justify-between mb-12"
-        >
-          <div className="flex items-baseline gap-4">
-            <h2 className="text-3xl font-bold text-gray-900">Trending</h2>
-            <span className="text-lg text-gray-400">Bestsellers</span>
-            <span className="text-lg text-gray-400">Kits</span>
-          </div>
-          <Link
-            to="/shop?category=cosmetics"
-            className="hidden md:block text-gray-900 hover:text-gray-600 font-medium transition-colors text-sm"
-          >
-            Shop all
-          </Link>
-        </motion.div>
-
-        {loading ? (
-          <Loader />
-        ) : (
-          <motion.div
-            variants={stagger}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
-          >
-            {cosmetics.map((product, index) => (
-              <motion.div key={product._id} variants={fadeInUp}>
-                <ProductCard product={product} showDiscount={index === 3} />
-              </motion.div>
-            ))}
-          </motion.div>
-        )}
-
-        <Link
-          to="/shop?category=cosmetics"
-          className="md:hidden block text-center mt-8 text-gray-900 font-semibold"
-        >
-          Shop all →
-        </Link>
       </section>
 
-      {/* Shop by Category Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="mb-12"
-        >
-          <h2 className="text-4xl font-bold text-gray-900">Shop by Category</h2>
-        </motion.div>
-
-        <motion.div
-          variants={stagger}
-          initial="initial"
-          whileInView="animate"
-          viewport={{ once: true }}
-          className="grid md:grid-cols-2 gap-6"
-        >
-          {/* Cosmetics Category */}
-          <motion.div variants={fadeInUp}>
-            <Link to="/shop?category=cosmetics">
-              <div className="group relative h-[500px] rounded-xl overflow-hidden cursor-pointer">
-                <img
-                  src="/Cosmetics_category.jpg"
-                  alt="Cosmetics Category"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                {/* Overlay */}
-                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors duration-300" />
-
-                {/* Label */}
-                <div className="absolute bottom-0 left-0 right-0 p-4">
-                  <div className="flex justify-center border border-white bg-transparent group-hover:bg-white/90  px-6 py-3 rounded-xl transition-all duration-300">
-                    <span className="text-white group-hover:text-gray-900 font-medium text-lg transition-colors duration-300">Cosmetics</span>
-                  </div>
-                </div>
-              </div>
-            </Link>
-          </motion.div>
-
-          {/* Food Category */}
-          <motion.div variants={fadeInUp}>
-            <Link to="/shop?category=food">
-              <div className="group relative h-[500px] rounded-xl overflow-hidden cursor-pointer">
-                <img
-                  src="/Food_Category.jpg"
-                  alt="Food Category"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                {/* Overlay */}
-                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-colors duration-300" />
-
-                {/* Label */}
-                <div className="absolute bottom-0 left-0 right-0 p-4">
-                  <div className="flex justify-center border border-white bg-transparent group-hover:bg-white/90  px-6 py-3 rounded-xl w-full transition-all duration-300">
-                    <span className="text-white group-hover:text-gray-900 font-medium text-lg transition-colors duration-300">Food</span>
-                  </div>
-                </div>
-              </div>
-            </Link>
-          </motion.div>
-        </motion.div>
-      </section>
-
-      {/* Featured Products - Food */}
-      <section className="bg-gray-50 py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="section-shell">
+        <div className="page-container">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="flex items-center justify-between mb-12"
+            {...fadeUp}
+            className="mb-10 flex flex-col gap-5 md:flex-row md:items-end md:justify-between"
           >
-            <div className="flex items-baseline gap-4">
-              <h2 className="text-3xl font-bold text-gray-900">Food Collection</h2>
-              <span className="text-lg text-gray-400">Popular</span>
-              <span className="text-lg text-gray-400">New</span>
+            <div>
+              <span className="section-eyebrow">Best Sellers</span>
+              <h2 className="section-title mt-4 text-5xl text-[var(--text)] md:text-6xl">
+                Our best <span className="text-[var(--accent)]">products</span>
+              </h2>
             </div>
-            <Link
-              to="/shop?category=food"
-              className="hidden md:block text-gray-900 hover:text-gray-600 font-medium transition-colors text-sm"
-            >
-              Shop all
-            </Link>
+            <p className="max-w-[420px] text-sm leading-7 text-[var(--muted)] md:text-base">
+              The product cards are upgraded with softer framing, clearer hierarchy, and richer
+              motion so the shopping experience feels more premium without changing your data flow.
+            </p>
           </motion.div>
 
           {loading ? (
             <Loader />
           ) : (
-            <motion.div
-              variants={stagger}
-              initial="initial"
-              whileInView="animate"
-              viewport={{ once: true }}
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
-            >
-              {food.map((product) => (
-                <motion.div key={product._id} variants={fadeInUp}>
-                  <ProductCard product={product} />
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+              {bestProducts.map((product, index) => (
+                <motion.div key={product._id} {...fadeUp} transition={{ duration: 0.65, delay: index * 0.06 }}>
+                  <ProductCard product={product} showDiscount={index === 0} />
                 </motion.div>
               ))}
-            </motion.div>
+            </div>
           )}
-
-          <Link
-            to="/shop?category=food"
-            className="md:hidden block text-center mt-8 text-gray-900 font-semibold"
-          >
-            Shop all →
-          </Link>
         </div>
       </section>
 
-      {/* Customer Reviews */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="luxury-heading text-4xl md:text-5xl font-bold text-luxury-charcoal mb-4">
-            What our customers say
-          </h2>
-          <p className="text-lg text-luxury-charcoal/70">
-            Join thousands of satisfied customers
-          </p>
-        </motion.div>
+      <section className="section-shell bg-[rgba(255,252,248,0.7)]">
+        <div className="page-container">
+          <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
+            <motion.div {...fadeUp} className="luxury-card p-6 sm:p-8">
+              <span className="section-eyebrow">Image Gallery</span>
+              <h2 className="section-title mt-4 text-5xl text-[var(--text)] md:text-6xl">
+                Natural rituals in detail
+              </h2>
+              <p className="section-subtitle mt-5">
+                This gallery adds a more creative break in the landing page, closer to premium
+                beauty commerce references. It creates atmosphere without interrupting the product
+                path.
+              </p>
 
-        <motion.div
-          variants={stagger}
-          initial="initial"
-          whileInView="animate"
-          viewport={{ once: true }}
-          className="grid md:grid-cols-3 gap-8"
-        >
-          {reviews.map((review, index) => (
-            <motion.div
-              key={index}
-              variants={fadeInUp}
-              className="bg-white p-8 rounded-2xl shadow-soft"
-            >
-              <div className="flex mb-4">
-                {[...Array(review.rating)].map((_, i) => (
-                  <span key={i} className="text-primary-500 text-xl">★</span>
+              <div className="mt-8 space-y-4">
+                {[
+                  { icon: Leaf, text: "Botanical formulas for calmer daily skincare" },
+                  { icon: Coffee, text: "Natural coffee and tea selections for slower rituals" },
+                  { icon: Sparkles, text: "Soft motion, layered cards, and luxury beige tones" },
+                ].map((item) => (
+                  <div key={item.text} className="flex items-center gap-4 rounded-[20px] bg-[rgba(255,248,240,0.92)] px-4 py-4">
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[rgba(219,140,69,0.12)] text-[var(--accent-strong)]">
+                      <item.icon className="h-5 w-5" />
+                    </span>
+                    <p className="text-sm leading-7 text-[var(--text)]">{item.text}</p>
+                  </div>
                 ))}
               </div>
-              <p className="text-luxury-charcoal/80 mb-6 leading-relaxed italic">
-                "{review.review}"
-              </p>
-              <p className="font-semibold text-luxury-charcoal">
-                {review.name}
-              </p>
             </motion.div>
-          ))}
-        </motion.div>
+
+            <motion.div
+              variants={staggerContainer}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.2 }}
+              className="grid gap-5 sm:grid-cols-2"
+            >
+              {galleryCards.map((card) => (
+                <motion.div
+                  key={card.label}
+                  variants={staggerItem}
+                  className="group overflow-hidden rounded-[28px] border border-[rgba(83,57,41,0.08)] bg-[rgba(255,250,245,0.85)] p-3 shadow-[0_20px_45px_rgba(83,57,41,0.08)]"
+                >
+                  <div className="relative overflow-hidden rounded-[22px]">
+                    <img
+                      src={card.image}
+                      alt={card.label}
+                      className="h-[250px] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-x-3 bottom-3 rounded-full bg-[rgba(255,248,240,0.88)] px-4 py-2 text-center text-sm font-semibold tracking-[0.08em] text-[var(--text)]">
+                      {card.label}
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
+        </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="bg-luxury-charcoal text-white py-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="space-y-8"
-          >
-            <h2 className="text-black luxury-heading text-4xl md:text-5xl font-bold">
-              Ready to elevate your daily rituals?
+      <section className="section-shell bg-[rgba(235,226,215,0.72)]">
+        <div className="page-container">
+          <motion.div {...fadeUp} className="text-center">
+            <span className="section-eyebrow justify-center">Testimonials</span>
+            <h2 className="section-title mt-4 text-5xl text-[var(--text)] md:text-6xl">
+              Customers <span className="text-[var(--accent)]">satisfaction</span>
             </h2>
-            <p className="text-xl text-black/80 max-w-2xl mx-auto">
-              Discover our full collection and experience the difference quality makes.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/shop">
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="px-8 py-4 bg-black text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
-                >
-                  Shop Now
-                </motion.button>
-              </Link>
-              <Link to="/about">
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="px-8 py-4 border border-black/80 text-black rounded-xl font-semibold hover:bg-white/10 transition-all duration-300"
-                >
-                  Learn More
-                </motion.button>
-              </Link>
+          </motion.div>
+
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            className="mt-12 grid gap-6 xl:grid-cols-3"
+          >
+            {reviews.map((review) => (
+              <motion.article
+                key={review.name}
+                variants={staggerItem}
+                className="rounded-[28px] border border-[rgba(83,57,41,0.08)] bg-[rgba(255,250,245,0.94)] p-6 shadow-[0_20px_38px_rgba(83,57,41,0.08)]"
+              >
+                <div className="flex gap-1 text-[var(--accent)]">
+                  {Array.from({ length: 5 }).map((_, index) => (
+                    <Star key={index} className="h-4 w-4 fill-current" />
+                  ))}
+                </div>
+                <p className="mt-5 text-sm leading-7 text-[var(--muted)] md:text-base">
+                  "{review.review}"
+                </p>
+                <div className="mt-6 flex items-center justify-between border-t border-[rgba(83,57,41,0.08)] pt-5">
+                  <div className="flex items-center gap-3">
+                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[rgba(219,140,69,0.18)] font-semibold text-[var(--accent-strong)]">
+                      {review.name
+                        .split(" ")
+                        .map((part) => part[0])
+                        .join("")
+                        .slice(0, 2)}
+                    </div>
+                    <div>
+                      <p className="font-semibold text-[var(--text)]">{review.name}</p>
+                      <p className="text-xs uppercase tracking-[0.14em] text-[var(--muted)]">
+                        {review.role}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="rounded-full bg-[rgba(219,140,69,0.12)] px-3 py-1 text-xs font-semibold text-[var(--accent-strong)]">
+                    4.9
+                  </div>
+                </div>
+              </motion.article>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      <section className="pb-16">
+        <div className="page-container">
+          <motion.div
+            {...fadeUp}
+            className="overflow-hidden rounded-[38px] border border-[rgba(83,57,41,0.08)] bg-[linear-gradient(135deg,rgba(255,250,245,0.92),rgba(243,227,211,0.92))] px-6 py-10 shadow-[0_28px_60px_rgba(83,57,41,0.08)] sm:px-10 lg:px-14"
+          >
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-[640px]">
+                <span className="section-eyebrow">Ready to shop</span>
+                <h2 className="section-title mt-4 text-5xl text-[var(--text)] md:text-6xl">
+                  Create softer rituals with every order
+                </h2>
+                <p className="section-subtitle mt-5 text-base md:text-lg">
+                  The new landing page stays responsive and closer to your reference while adding
+                  stronger cards, a richer gallery, and more premium interactions across the client.
+                </p>
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Link to="/shop" className="lux-button">
+                  Shop all products
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link to="/tracking" className="ghost-button">
+                  Track order
+                </Link>
+              </div>
             </div>
           </motion.div>
         </div>

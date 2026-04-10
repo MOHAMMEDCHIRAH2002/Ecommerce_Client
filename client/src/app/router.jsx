@@ -1,31 +1,36 @@
 import { useState } from "react";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import Home from "../pages/Home";
-import Shop from "../pages/Shop";
-import ProductDetails from "../pages/ProductDetails";
+import { createBrowserRouter, RouterProvider, useLocation } from "react-router-dom";
+import About from "../pages/About";
 import Cart from "../pages/Cart";
 import Checkout from "../pages/Checkout";
+import Home from "../pages/Home";
 import OrderTracking from "../pages/OrderTracking";
-import About from "../pages/About";
+import ProductDetails from "../pages/ProductDetails";
+import Shop from "../pages/Shop";
 import Values from "../pages/Values";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import CartDrawer from "../components/CartDrawer";
+import Footer from "../components/Footer";
+import Navbar from "../components/Navbar";
 
-const Layout = ({ children, onCartOpen }) => (
-  <div className="min-h-screen flex flex-col bg-white">
-    <Navbar onCartOpen={onCartOpen} />
-    <main className="flex-1">{children}</main>
-    <Footer />
-  </div>
-);
+function Layout({ children, onCartOpen }) {
+  const location = useLocation();
+  const isHome = location.pathname === "/";
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)]">
+      <Navbar onCartOpen={onCartOpen} />
+      <main className={`flex-1 ${isHome ? "" : "pt-24 md:pt-28"}`}>{children}</main>
+      <Footer />
+    </div>
+  );
+}
 
 export default function AppRouter() {
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   const router = createBrowserRouter([
-    { 
-      path: "/", 
+    {
+      path: "/",
       element: (
         <>
           <Layout onCartOpen={() => setIsCartOpen(true)}>
@@ -33,10 +38,10 @@ export default function AppRouter() {
           </Layout>
           <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
         </>
-      ) 
+      ),
     },
-    { 
-      path: "/shop", 
+    {
+      path: "/shop",
       element: (
         <>
           <Layout onCartOpen={() => setIsCartOpen(true)}>
@@ -44,10 +49,10 @@ export default function AppRouter() {
           </Layout>
           <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
         </>
-      ) 
+      ),
     },
-    { 
-      path: "/product/:id", 
+    {
+      path: "/product/:id",
       element: (
         <>
           <Layout onCartOpen={() => setIsCartOpen(true)}>
@@ -55,10 +60,10 @@ export default function AppRouter() {
           </Layout>
           <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
         </>
-      ) 
+      ),
     },
-    { 
-      path: "/cart", 
+    {
+      path: "/cart",
       element: (
         <>
           <Layout onCartOpen={() => setIsCartOpen(true)}>
@@ -66,10 +71,10 @@ export default function AppRouter() {
           </Layout>
           <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
         </>
-      ) 
+      ),
     },
-    { 
-      path: "/checkout", 
+    {
+      path: "/checkout",
       element: (
         <>
           <Layout onCartOpen={() => setIsCartOpen(true)}>
@@ -77,10 +82,10 @@ export default function AppRouter() {
           </Layout>
           <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
         </>
-      ) 
+      ),
     },
-    { 
-      path: "/track/:id", 
+    {
+      path: "/track/:id",
       element: (
         <>
           <Layout onCartOpen={() => setIsCartOpen(true)}>
@@ -88,10 +93,21 @@ export default function AppRouter() {
           </Layout>
           <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
         </>
-      ) 
+      ),
     },
-    { 
-      path: "/about", 
+    {
+      path: "/tracking",
+      element: (
+        <>
+          <Layout onCartOpen={() => setIsCartOpen(true)}>
+            <OrderTracking />
+          </Layout>
+          <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+        </>
+      ),
+    },
+    {
+      path: "/about",
       element: (
         <>
           <Layout onCartOpen={() => setIsCartOpen(true)}>
@@ -99,10 +115,10 @@ export default function AppRouter() {
           </Layout>
           <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
         </>
-      ) 
+      ),
     },
-    { 
-      path: "/values", 
+    {
+      path: "/values",
       element: (
         <>
           <Layout onCartOpen={() => setIsCartOpen(true)}>
@@ -110,7 +126,7 @@ export default function AppRouter() {
           </Layout>
           <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
         </>
-      ) 
+      ),
     },
   ]);
 
