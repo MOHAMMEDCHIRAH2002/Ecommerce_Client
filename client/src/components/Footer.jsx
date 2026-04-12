@@ -36,12 +36,23 @@ export default function Footer() {
             transition={{ duration: 0.55 }}
           >
             <Link to="/" className="inline-block">
-              <span
+             <motion.img
+              src="/VIBIO_LOGO_Black.svg"
+              alt="Vibio"
+              whileHover={{ scale: 1.04 }}
+              transition={{ duration: 0.28 }}
+              style={{
+                height: "40px",
+                width: "auto",
+                transition: "height 0.4s ease",
+              }}
+            />
+              {/* <span
                 className="text-3xl font-semibold tracking-[0.24em] text-[var(--accent-strong)]"
                 style={{ fontFamily: '"Cormorant Garamond", Georgia, serif' }}
               >
                 VIBIO
-              </span>
+              </span> */}
             </Link>
             <p className="mt-4 max-w-[320px] text-sm leading-7 text-[var(--muted)]">
               Natural cosmetics, coffee blends, and herbal tea curated for slower rituals,
