@@ -26,18 +26,23 @@ export default function Cart() {
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.45 }}
-          className="flex flex-col items-center text-center px-6 py-16"
+          className="flex flex-col items-center text-center px-6 py-16 max-w-sm"
         >
-          <div
+          <motion.div
+            animate={{ y: [0, -9, 0] }}
+            transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
             className="w-24 h-24 rounded-full flex items-center justify-center mb-7"
-            style={{ backgroundColor: "#EAF4EF" }}
+            style={{
+              backgroundColor: "#EAF4EF",
+              boxShadow: "0 8px 28px rgba(47,111,78,0.14)",
+            }}
           >
             <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#2F6F4E" strokeWidth="1.5" strokeLinecap="round">
               <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
               <line x1="3" y1="6" x2="21" y2="6" />
               <path d="M16 10a4 4 0 0 1-8 0" />
             </svg>
-          </div>
+          </motion.div>
           <h2
             className="font-bold mb-2"
             style={{ fontSize: "1.4rem", color: "#1A1A1A", letterSpacing: "-0.01em" }}
@@ -116,7 +121,19 @@ export default function Cart() {
                     exit={{ opacity: 0, x: -80, transition: { duration: 0.28 } }}
                     transition={{ duration: 0.38, delay: idx * 0.05 }}
                     className="flex items-center gap-4 p-4 rounded-2xl bg-white border"
-                    style={{ borderColor: "#E2E8E5" }}
+                    style={{
+                      borderColor: "#E2E8E5",
+                      boxShadow: "0 1px 4px rgba(0,0,0,0.03)",
+                      transition: "box-shadow 0.25s ease, border-color 0.25s ease",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.borderColor = "rgba(47,111,78,0.25)";
+                      e.currentTarget.style.boxShadow = "0 4px 16px rgba(47,111,78,0.08)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.borderColor = "#E2E8E5";
+                      e.currentTarget.style.boxShadow = "0 1px 4px rgba(0,0,0,0.03)";
+                    }}
                   >
                     {/* Image */}
                     <Link to={`/product/${item._id}`} className="shrink-0">
@@ -216,7 +233,7 @@ export default function Cart() {
             <div
               className="rounded-2xl p-6 sticky"
               style={{
-                top: 80,
+                top: 88,
                 backgroundColor: "#fff",
                 border: "1px solid #E2E8E5",
                 boxShadow: "0 4px 24px rgba(0,0,0,0.05)",
