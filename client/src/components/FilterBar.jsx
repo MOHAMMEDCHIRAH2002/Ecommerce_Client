@@ -1,5 +1,18 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useState, useRef, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+
+const CATEGORIES = [
+  { value: "", label: "All Products" },
+  { value: "cosmetics", label: "Cosmetics" },
+  { value: "food", label: "Coffee & Tea" },
+];
+
+const SORT_OPTIONS = [
+  { value: "", label: "Featured" },
+  { value: "-createdAt", label: "Newest" },
+  { value: "price", label: "Price: Low → High" },
+  { value: "-price", label: "Price: High → Low" },
+];
 
 export default function FilterBar({ onFilterChange }) {
   const [filters, setFilters] = useState({
@@ -9,164 +22,254 @@ export default function FilterBar({ onFilterChange }) {
     maxPrice: "",
     sort: "",
   });
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [priceOpen, setPriceOpen] = useState(false);
+  const priceRef = useRef(null);
 
-  const handleChange = (key, value) => {
-    const newFilters = { ...filters, [key]: value };
-    setFilters(newFilters);
-    onFilterChange(newFilters);
-  };
-
-  const handleClear = () => {
-    const clearedFilters = {
-      q: "",
-      category: "",
-      minPrice: "",
-      maxPrice: "",
-      sort: "",
+  useEffect(() => {
+    const handler = (e) => {
+      if (priceRef.current && !priceRef.current.contains(e.target)) {
+        setPriceOpen(false);
+      }
     };
-    setFilters(clearedFilters);
-    onFilterChange(clearedFilters);
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const set = (key, value) => {
+    const next = { ...filters, [key]: value };
+    setFilters(next);
+    onFilterChange(next);
   };
 
-  const hasActiveFilters = Object.values(filters).some((value) => value !== "");
+  const clear = () => {
+    const cleared = { q: "", category: "", minPrice: "", maxPrice: "", sort: "" };
+    setFilters(cleared);
+    onFilterChange(cleared);
+    setPriceOpen(false);
+  };
+
+  const hasPrice = filters.minPrice || filters.maxPrice;
+  const hasActiveFilters = Object.values(filters).some((v) => v !== "");
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="card p-6 mb-8"
+    <div
+      className="mb-8"
+      style={{ fontFamily: "'Inter','Poppins',sans-serif" }}
     >
-      {/* Mobile Filter Toggle */}
-      <div className="md:hidden mb-4">
-        <button
-          onClick={() => setIsExpanded(!isExpanded)}
-          className="w-full flex items-center justify-between px-4 py-3 bg-gradient-to-r from-primary-50 to-secondary-50 rounded-xl font-medium text-gray-700"
+      {/* ── Row 1: Search + Sort ── */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-4">
+
+        {/* Search */}
+        <div
+          className="flex items-center gap-2.5 flex-1 px-4 py-2.5 rounded-xl border transition-all duration-200"
+          style={{
+            backgroundColor: "#fff",
+            borderColor: searchFocused ? "#2F6F4E" : "#E2E8E5",
+            boxShadow: searchFocused ? "0 0 0 3px rgba(47,111,78,0.08)" : "none",
+          }}
         >
-          <span className="flex items-center space-x-2">
-            <span>🔍</span>
-            <span>Filters</span>
-            {hasActiveFilters && (
-              <span className="px-2 py-0.5 bg-primary-500 text-white text-xs rounded-full">
-                Active
-              </span>
-            )}
-          </span>
-          <motion.span
-            animate={{ rotate: isExpanded ? 180 : 0 }}
-            transition={{ duration: 0.3 }}
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke={searchFocused ? "#2F6F4E" : "#9CA3AF"}
+            strokeWidth="2"
+            strokeLinecap="round"
+            style={{ flexShrink: 0, transition: "stroke 0.2s" }}
           >
-            ▼
-          </motion.span>
-        </button>
-      </div>
-
-      {/* Filter Fields */}
-      <motion.div
-        initial={false}
-        animate={{
-          height: isExpanded || window.innerWidth >= 768 ? "auto" : 0,
-          opacity: isExpanded || window.innerWidth >= 768 ? 1 : 0,
-        }}
-        transition={{ duration: 0.3 }}
-        className="overflow-hidden"
-      >
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-          {/* Search */}
-          <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              🔍 Search Products
-            </label>
-            <input
-              type="text"
-              placeholder="Search by name..."
-              value={filters.q}
-              onChange={(e) => handleChange("q", e.target.value)}
-              className="input"
-            />
-          </div>
-
-          {/* Category */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              📦 Category
-            </label>
-            <select
-              value={filters.category}
-              onChange={(e) => handleChange("category", e.target.value)}
-              className="input"
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" />
+          </svg>
+          <input
+            type="text"
+            placeholder="Search products..."
+            value={filters.q}
+            onChange={(e) => set("q", e.target.value)}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setSearchFocused(false)}
+            className="flex-1 bg-transparent outline-none text-[13px] text-[#1A1A1A] placeholder:text-[#9CA3AF]"
+          />
+          {filters.q && (
+            <button
+              onClick={() => set("q", "")}
+              className="text-[#9CA3AF] hover:text-[#374151] transition-colors"
+              style={{ fontSize: 16, lineHeight: 1 }}
             >
-              <option value="">All Categories</option>
-              <option value="cosmetics">💄 Cosmetics</option>
-              <option value="food">🍯 Food</option>
-            </select>
-          </div>
-
-          {/* Min Price */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              💵 Min Price
-            </label>
-            <input
-              type="number"
-              placeholder="$0"
-              value={filters.minPrice}
-              onChange={(e) => handleChange("minPrice", e.target.value)}
-              className="input"
-              min="0"
-            />
-          </div>
-
-          {/* Max Price */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              💰 Max Price
-            </label>
-            <input
-              type="number"
-              placeholder="$999"
-              value={filters.maxPrice}
-              onChange={(e) => handleChange("maxPrice", e.target.value)}
-              className="input"
-              min="0"
-            />
-          </div>
-
-          {/* Sort */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              ↕️ Sort By
-            </label>
-            <select
-              value={filters.sort}
-              onChange={(e) => handleChange("sort", e.target.value)}
-              className="input"
-            >
-              <option value="">Default</option>
-              <option value="-createdAt">Newest First</option>
-              <option value="price">Price: Low → High</option>
-              <option value="-price">Price: High → Low</option>
-            </select>
-          </div>
+              ×
+            </button>
+          )}
         </div>
 
-        {/* Clear Filters Button */}
-        {hasActiveFilters && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-4 flex justify-end"
+        {/* Sort */}
+        <div className="relative">
+          <select
+            value={filters.sort}
+            onChange={(e) => set("sort", e.target.value)}
+            className="appearance-none pl-4 pr-9 py-2.5 rounded-xl border text-[13px] font-medium outline-none transition-all duration-200 cursor-pointer"
+            style={{
+              backgroundColor: "#fff",
+              borderColor: "#E2E8E5",
+              color: filters.sort ? "#2F6F4E" : "#6B7280",
+            }}
           >
-            <button
-              onClick={handleClear}
-              className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary-600 border-2 border-gray-300 hover:border-primary-400 rounded-xl transition-all duration-300"
+            {SORT_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#9CA3AF"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </div>
+
+        {/* Price dropdown trigger */}
+        <div className="relative" ref={priceRef}>
+          <button
+            onClick={() => setPriceOpen((v) => !v)}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl border text-[13px] font-medium transition-all duration-200"
+            style={{
+              backgroundColor: hasPrice ? "#EAF4EF" : "#fff",
+              borderColor: hasPrice ? "#2F6F4E" : "#E2E8E5",
+              color: hasPrice ? "#2F6F4E" : "#6B7280",
+            }}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <line x1="12" y1="1" x2="12" y2="23" />
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+            </svg>
+            {hasPrice
+              ? `$${filters.minPrice || "0"} – $${filters.maxPrice || "∞"}`
+              : "Price"}
+            <svg
+              width="10"
+              height="10"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              style={{ transform: priceOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s" }}
             >
-              ✕ Clear All Filters
-            </button>
-          </motion.div>
-        )}
-      </motion.div>
-    </motion.div>
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+
+          <AnimatePresence>
+            {priceOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: -8, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                transition={{ duration: 0.18 }}
+                className="absolute right-0 top-full mt-2 z-30 p-4 rounded-2xl border"
+                style={{
+                  backgroundColor: "#fff",
+                  borderColor: "#E2E8E5",
+                  boxShadow: "0 8px 32px rgba(0,0,0,0.10)",
+                  minWidth: 220,
+                }}
+              >
+                <p className="text-[11px] font-bold uppercase tracking-widest text-[#6B7280] mb-3">
+                  Price Range
+                </p>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    placeholder="Min"
+                    value={filters.minPrice}
+                    onChange={(e) => set("minPrice", e.target.value)}
+                    min="0"
+                    className="w-full px-3 py-2 rounded-lg border text-[13px] outline-none transition-all"
+                    style={{ borderColor: "#E2E8E5", color: "#1A1A1A" }}
+                    onFocus={(e) => (e.currentTarget.style.borderColor = "#2F6F4E")}
+                    onBlur={(e) => (e.currentTarget.style.borderColor = "#E2E8E5")}
+                  />
+                  <span className="text-[#9CA3AF] text-sm shrink-0">–</span>
+                  <input
+                    type="number"
+                    placeholder="Max"
+                    value={filters.maxPrice}
+                    onChange={(e) => set("maxPrice", e.target.value)}
+                    min="0"
+                    className="w-full px-3 py-2 rounded-lg border text-[13px] outline-none transition-all"
+                    style={{ borderColor: "#E2E8E5", color: "#1A1A1A" }}
+                    onFocus={(e) => (e.currentTarget.style.borderColor = "#2F6F4E")}
+                    onBlur={(e) => (e.currentTarget.style.borderColor = "#E2E8E5")}
+                  />
+                </div>
+                {hasPrice && (
+                  <button
+                    onClick={() => { set("minPrice", ""); set("maxPrice", ""); setPriceOpen(false); }}
+                    className="mt-3 w-full text-[12px] text-[#2F6F4E] font-semibold hover:opacity-70 transition-opacity"
+                  >
+                    Clear price
+                  </button>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+
+      {/* ── Row 2: Category pills ── */}
+      <div className="flex items-center gap-2 flex-wrap">
+        {CATEGORIES.map((cat) => (
+          <button
+            key={cat.value}
+            onClick={() => set("category", cat.value)}
+            className="px-4 py-1.5 rounded-full text-[12.5px] font-semibold border transition-all duration-200"
+            style={
+              filters.category === cat.value
+                ? {
+                    backgroundColor: "#2F6F4E",
+                    borderColor: "#2F6F4E",
+                    color: "#fff",
+                    boxShadow: "0 2px 8px rgba(47,111,78,0.22)",
+                  }
+                : {
+                    backgroundColor: "#fff",
+                    borderColor: "#E2E8E5",
+                    color: "#6B7280",
+                  }
+            }
+          >
+            {cat.label}
+          </button>
+        ))}
+
+        <AnimatePresence>
+          {hasActiveFilters && (
+            <motion.button
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.18 }}
+              onClick={clear}
+              className="px-4 py-1.5 rounded-full text-[12.5px] font-semibold border transition-all duration-200 flex items-center gap-1.5"
+              style={{
+                backgroundColor: "#FFF5F5",
+                borderColor: "#FCA5A5",
+                color: "#DC2626",
+              }}
+            >
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+              Clear all
+            </motion.button>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
   );
 }

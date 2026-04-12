@@ -10,13 +10,13 @@ import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
 import OrderTracking from './pages/OrderTracking';
 
-function AnimatedRoutes() {
+function AnimatedRoutes({ onCartOpen }) {
   const location = useLocation();
 
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Home onCartOpen={onCartOpen} />} />
         <Route path="/shop" element={<Shop />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<Checkout />} />
@@ -32,11 +32,11 @@ function App() {
 
   return (
     <Router>
-      <div className="flex flex-col min-h-screen bg-cream-50">
+      <div className="flex flex-col min-h-screen bg-white">
         <Navbar onCartOpen={() => setIsCartOpen(true)} />
         <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
         <main className="grow">
-          <AnimatedRoutes />
+          <AnimatedRoutes onCartOpen={() => setIsCartOpen(true)} />
         </main>
         <Footer />
       </div>
